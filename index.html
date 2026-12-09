@@ -4,21 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f0e0c">
-  <title>ኡስማን የወንዶች ፀጉር ቤት — ቀጠሮ</title>
+  <title>USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ</title>
   <meta name="description" content="ኡስማን የወንዶች ፀጉር ቤት — የፀጉር ቁረጣ እና የጺም አገልግሎት በኦንላይን ቀጠሮ። ቀን እና ሰዓት ይምረጡ፣ በ Telegram ይላኩ። Usman Men's Barber — book your haircut online.">
   <meta name="keywords" content="ኡስማን, ፀጉር ቤት, barber, haircut, ቀጠሮ, Ethiopia, Addis Ababa">
   <link rel="canonical" href="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
-  <meta property="og:title" content="ኡስማን የወንዶች ፀጉር ቤት — ቀጠሮ">
+  <meta property="og:title" content="USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ">
   <meta property="og:description" content="የፀጉር ቁረጣ እና የጺም አገልግሎት — ቀን እና ሰዓት በኦንላይን ይያዙ።">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.webp">
   <meta property="og:image" content="https://ishaqzeynu5-crypto.github.io/-usman_barber-/logo.webp">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "BarberShop",
-    "name": "ኡስማን የወንዶች ፀጉር ቤት (Usman Men's Barber)",
+    "name": "USMI BARBER (ኡስማን የወንዶች ፀጉር ቤት)",
     "telephone": "+251920630767",
     "url": "https://ishaqzeynu5-crypto.github.io/-usman_barber-/",
     "address": "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ, Addis Ababa",
@@ -32,7 +34,8 @@
        Edit the values below to update shop details, hours, or services.
        ========================================================================= */
     const CFG = {
-      shop: "ኡስማን የወንዶች ፀጉር ቤት",
+      shop: "USMI BARBER",
+      shopAm: "ኡስማን የወንዶች ፀጉር ቤት", // Amharic subtitle under the name
       telegram: "Usmihamza20", // Telegram username without @
       phone: "+251920630767",    // Shop phone number for calls
 
@@ -910,6 +913,8 @@
       color: var(--muted);
     }
     /* ===== Extra sections ===== */
+    #shopName { font-family: "Cinzel", "Times New Roman", serif; font-weight: 800; letter-spacing: 3px; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; }
+    .shop-name-am { margin: 2px 0 8px; font-size: 17px; font-weight: 700; color: #efe9db; }
     .hero-logo { display: block; width: 118px; height: 118px; object-fit: cover; border-radius: 50%; margin: 10px auto 12px; border: 2px solid var(--gold-border); box-shadow: var(--shadow); }
     .offer-banner { display: inline-block; margin: 2px 0 14px; padding: 7px 14px; border-radius: 999px; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 13.5px; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -949,6 +954,7 @@
       </div>
       <img class="hero-logo" src="logo.webp" alt="USMI BARBER" width="118" height="118">
       <h1 id="shopName"></h1>
+      <p class="shop-name-am" id="shopNameAm"></p>
       <p class="hero-hours" id="shopHours"></p>
       <p class="hero-hours" id="shopAddress" style="margin-top:-10px"></p>
       <div><span class="offer-banner hidden" id="offerBanner"></span></div>
@@ -1506,6 +1512,8 @@
          ======================================================================= */
       function renderHeader() {
         el.shopName.textContent = CFG.shop;
+        const amEl = document.getElementById("shopNameAm");
+        if (amEl && CFG.shopAm) amEl.textContent = CFG.shopAm;
         const openEth = getEthTimeParts(CFG.open).ethStr;
         const closeEth = getEthTimeParts(CFG.close).ethStr;
         el.shopHours.textContent = "ክፍት · " + openEth + " – " + closeEth;
