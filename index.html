@@ -20,8 +20,8 @@
     "name": "ኡስማን የወንዶች ፀጉር ቤት (Usman Men's Barber)",
     "telephone": "+251945095210",
     "url": "https://ishaqzeynu5-crypto.github.io/-usman_barber-/",
-    "openingHours": "Mo-Su 10:00-20:30",
-    "priceRange": "80-250 ETB"
+    "address": "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ, Addis Ababa",
+    "openingHours": "Mo-Su 10:00-20:30"
   }
   </script>
 
@@ -52,10 +52,13 @@
       // - አዲስ ለመጨመር፦ አንድ መስመር ይቅዱና አዶ (i)፣ ስም (n) እና ዋጋ (p) ይጻፉ
       // - ዋጋ 0 ከሆነ "ዋጋ ይጠይቁ" ተብሎ ይታያል
       // - ለማጥፋት፦ መስመሩን ያጥፉ ወይም መጀመሪያው ላይ // ያስገቡ
+      address: "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ", // Shop address shown under the shop name
+
       services: [
-        { i: "✂️", n: "ፀጉር ቁረጣ", p: 250 },
-        { i: "🪒", n: "ጺም", p: 80 },
-        // { i: "🎨", n: "ቀለም", p: 0 },
+        { i: "✂️", n: "ፀጉር", p: 0 },
+        { i: "💈", n: "ፀጉር እና ፂም", p: 0 },
+        { i: "🧴", n: "ሻምፖ", p: 0 },
+        { i: "♨️", n: "እስቲም", p: 0 },
       ],
     };
   </script>
@@ -901,6 +904,7 @@
       </div>
       <h1 id="shopName"></h1>
       <p class="hero-hours" id="shopHours"></p>
+      <p class="hero-hours" id="shopAddress" style="margin-top:-10px"></p>
       <div class="progress" aria-label="የቀጠሮ ደረጃዎች">
         <div class="progress-seg" id="prog1"></div>
         <div class="progress-seg" id="prog2"></div>
@@ -1408,6 +1412,8 @@
         const openEth = getEthTimeParts(CFG.open).ethStr;
         const closeEth = getEthTimeParts(CFG.close).ethStr;
         el.shopHours.textContent = "ክፍት · " + openEth + " – " + closeEth;
+        const addrEl = document.getElementById("shopAddress");
+        if (addrEl && CFG.address) addrEl.textContent = "📍 " + CFG.address;
         el.adminToggleBtn.classList.toggle("active", state.adminMode);
         el.adminToggleBtn.textContent = state.adminMode ? "🔓 ባርበር (ON)" : "🔒 ባርበር";
       }
