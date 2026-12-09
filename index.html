@@ -54,11 +54,30 @@
       // - ለማጥፋት፦ መስመሩን ያጥፉ ወይም መጀመሪያው ላይ // ያስገቡ
       address: "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ", // Shop address shown under the shop name
 
+      // ===== Extra sections (added 2026-12-09) — edit freely =====
+      newClientOffer: "አዲስ ደንበኞች 10% ቅናሽ!", // Offer banner text ("" hides it)
+      barbers: [
+        { n: "ኡስማን", r: "ዋና ባርበር", e: "💈" },
+        // ሌላ ባርበር ለመጨመር፦ { n: "ስም", r: "ባርበር", e: "✂️" },
+      ],
+      gallery: [
+        { e: "💇‍♂️", n: "ፌድ (Fade)" },
+        { e: "✂️", n: "ክላሲክ ቁረጣ" },
+        { e: "🪒", n: "የፂም ዲዛይን" },
+        { e: "👦", n: "የልጆች ቁረጣ" },
+        // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም" },
+      ],
+      reviews: [
+        // እውነተኛ የደንበኛ አስተያየት፦ { n: "የደንበኛ ስም", t: "አስተያየቱ", s: 5 },
+      ],
+      tiktok: "",    // TikTok username without @ (empty = hidden)
+      instagram: "", // Instagram username without @ (empty = hidden)
+
       services: [
-        { i: "✂️", n: "ፀጉር", p: 0 },
-        { i: "💈", n: "ፀጉር እና ፂም", p: 0 },
-        { i: "🧴", n: "ሻምፖ", p: 0 },
-        { i: "♨️", n: "እስቲም", p: 0 },
+        { i: "✂️", n: "ፀጉር", p: 0, d: 45 },
+        { i: "💈", n: "ፀጉር እና ፂም", p: 0, d: 60 },
+        { i: "🧴", n: "ሻምፖ", p: 0, d: 20 },
+        { i: "♨️", n: "እስቲም", p: 0, d: 30 },
       ],
     };
   </script>
@@ -889,6 +908,30 @@
       font-size: 13px;
       color: var(--muted);
     }
+    /* ===== Extra sections ===== */
+    .offer-banner { display: inline-block; margin: 2px 0 14px; padding: 7px 14px; border-radius: 999px; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 13.5px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 10px 12px; text-align: center; box-shadow: var(--shadow); }
+    .gallery-card .g-emoji { font-size: 40px; line-height: 1.2; }
+    .gallery-card img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
+    .gallery-card .g-name { margin-top: 8px; font-weight: 700; font-size: 14px; }
+    .barber-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px; }
+    .barber-card .b-emoji { font-size: 34px; }
+    .barber-card .b-name { font-weight: 800; font-size: 16px; }
+    .barber-card .b-role { color: var(--muted); font-size: 13px; }
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px; }
+    .review-card .r-stars { color: var(--gold-2); letter-spacing: 2px; }
+    .review-card .r-name { font-weight: 700; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 8px; }
+    .faq-item summary { font-weight: 700; cursor: pointer; }
+    .faq-item p { margin: 8px 0 2px; color: var(--muted); font-size: 14px; }
+    .gift-card { background: var(--hero-bg); color: #f5f1e8; border-radius: var(--radius-lg); padding: 20px 16px; text-align: center; }
+    .gift-card .gift-emoji { font-size: 38px; }
+    .social-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .social-btn { flex: 1; min-width: 100px; text-align: center; padding: 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+    .barber-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .barber-chip { padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .barber-chip.selected { background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
   </style>
 </head>
 <body>
@@ -905,6 +948,7 @@
       <h1 id="shopName"></h1>
       <p class="hero-hours" id="shopHours"></p>
       <p class="hero-hours" id="shopAddress" style="margin-top:-10px"></p>
+      <div><span class="offer-banner hidden" id="offerBanner"></span></div>
       <div class="progress" aria-label="የቀጠሮ ደረጃዎች">
         <div class="progress-seg" id="prog1"></div>
         <div class="progress-seg" id="prog2"></div>
@@ -958,6 +1002,10 @@
         </div>
         <div class="card-panel">
           <div class="field">
+            <label>ባርበር ምርጫ</label>
+            <div class="barber-chips" id="barberChips"></div>
+          </div>
+          <div class="field">
             <label for="inputName">ስም</label>
             <input id="inputName" type="text" autocomplete="name" placeholder="ሙሉ ስምዎን ያስገቡ">
             <div class="field-error" id="errName"></div>
@@ -968,6 +1016,48 @@
             <div class="field-error" id="errPhone"></div>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- Extra Sections: Gallery / Barbers / Reviews / Gift / FAQ / Social -->
+    <div id="extraSections">
+      <section class="section" id="secGallery">
+        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span>የሥራ ናሙናዎች</span></h2></div>
+        <div class="info-grid" id="galleryGrid"></div>
+      </section>
+
+      <section class="section" id="secBarbers">
+        <div class="section-head"><h2 class="section-title"><span>💈</span><span>ባርበሮቻችን</span></h2></div>
+        <div id="barberProfiles"></div>
+      </section>
+
+      <section class="section" id="secReviews">
+        <div class="section-head"><h2 class="section-title"><span>⭐</span><span>የደንበኞች አስተያየት</span></h2></div>
+        <div id="reviewsList"></div>
+        <a class="social-btn" id="btnReview" href="#" target="_blank" rel="noopener noreferrer" style="display:block">✍️ አስተያየትዎን ይስጡን</a>
+      </section>
+
+      <section class="section" id="secGift">
+        <div class="gift-card">
+          <div class="gift-emoji">🎁</div>
+          <h3 style="margin:8px 0 4px">የስጦታ ካርድ</h3>
+          <p style="margin:0 0 14px;color:#d6cebe;font-size:14px">ለወዳጅዎ የፀጉር አገልግሎት ስጦታ ይስጡ — መጠኑን እርስዎ ይምረጡ።</p>
+          <a class="btn-primary" id="btnGift" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">በ Telegram ይግዙ</a>
+        </div>
+      </section>
+
+      <section class="section" id="secFaq">
+        <div class="section-head"><h2 class="section-title"><span>❓</span><span>ተደጋጋሚ ጥያቄዎች</span></h2></div>
+        <details class="faq-item"><summary>ያለ ቀጠሮ መምጣት ይቻላል?</summary><p>አዎ፣ ክፍት ሰዓት ካለ እንቀበላለን። ግን ሰዓትዎን ለማረጋገጥ አስቀድመው ቀጠሮ ቢይዙ ይመረጣል።</p></details>
+        <details class="faq-item"><summary>ቀጠሮዬን እንዴት እሰርዛለሁ / አዛውራለሁ?</summary><p>በስልክ 0945095210 በመደወል ወይም በ Telegram መልዕክት በመላክ ቀጠሮዎን መሰረዝ ወይም ማዛወር ይችላሉ።</p></details>
+        <details class="faq-item"><summary>የሥራ ሰዓታችሁ ስንት ነው?</summary><p>በየቀኑ ከጠዋት 4:00 እስከ ምሽት 2:30 (10:00 AM – 8:30 PM) ክፍት ነን።</p></details>
+        <details class="faq-item"><summary>አድራሻችሁ የት ነው?</summary><p>📍 ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ።</p></details>
+        <details class="faq-item"><summary>ክፍያ እንዴት ነው?</summary><p>ዋጋው እንደ አገልግሎቱ ይለያያል — ሲመጡ ባርበሩ ያረጋግጥልዎታል።</p></details>
+      </section>
+
+      <section class="section" id="secSocial">
+        <div class="section-head"><h2 class="section-title"><span>📱</span><span>ይከተሉን</span></h2></div>
+        <div class="social-row" id="socialRow"></div>
       </section>
     </div>
 
@@ -1045,6 +1135,7 @@
         selectedSlot: null, // minutes from midnight
         name: "",
         phone: "",
+        barberChoice: "ማንም ይሁን",
         submittedMessage: "",
         adminMode: false,
         bookedMap: {},      // { "YYYY-MM-DD": [600, 630, ...] }
@@ -1442,7 +1533,7 @@
 
           const price = document.createElement("span");
           price.className = "service-price";
-          price.textContent = formatPrice(svc.p);
+          price.textContent = formatPrice(svc.p) + (svc.d ? " · " + svc.d + " ደቂቃ" : "");
 
           btn.appendChild(left);
           btn.appendChild(price);
@@ -1672,6 +1763,7 @@
         return [
           "ሰላም! አዲስ የፀጉር ቤት ቀጠሮ",
           "አገልግሎት: " + svc.n + " (" + formatPrice(svc.p) + ")",
+          "ባርበር: " + state.barberChoice,
           "ቀን: " + dateObj.label + " " + dateObj.ethYear + " ዓ.ም",
           "ሰዓት: " + ethTime + " (" + westTime + ")",
           "ስም: " + name.trim(),
@@ -1691,6 +1783,7 @@
         el.ticketBox.replaceChildren();
         const rows = [
           ["አገልግሎት", svc.i + " " + svc.n + " (" + formatPrice(svc.p) + ")"],
+          ["ባርበር", state.barberChoice],
           ["ቀን", state.selectedDate.label],
           ["ሰዓት", ethTime],
           ["ስም", state.name.trim()],
@@ -1797,7 +1890,108 @@
         if (el.pinInput.value.trim() === String(CFG.adminPin)) {
           state.adminMode = true;
           closePinModal();
-          renderHeader();
+          function renderBarberChips() {
+        const wrap = document.getElementById("barberChips");
+        if (!wrap) return;
+        wrap.replaceChildren();
+        const options = CFG.barbers.map(function (b) { return b.n; }).concat(["ማንም ይሁን"]);
+        options.forEach(function (label) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "barber-chip" + (state.barberChoice === label ? " selected" : "");
+          chip.textContent = label;
+          chip.addEventListener("click", function () {
+            state.barberChoice = label;
+            renderBarberChips();
+          });
+          wrap.appendChild(chip);
+        });
+      }
+
+      function renderExtras() {
+        const offer = document.getElementById("offerBanner");
+        if (offer && CFG.newClientOffer) {
+          offer.textContent = "🎉 " + CFG.newClientOffer;
+          offer.classList.remove("hidden");
+        }
+        const grid = document.getElementById("galleryGrid");
+        if (grid) {
+          grid.replaceChildren();
+          (CFG.gallery || []).forEach(function (g) {
+            const card = document.createElement("div");
+            card.className = "gallery-card";
+            if (g.img) {
+              const im = document.createElement("img");
+              im.src = g.img; im.alt = g.n; im.loading = "lazy";
+              card.appendChild(im);
+            } else {
+              const em = document.createElement("div");
+              em.className = "g-emoji"; em.textContent = g.e || "✂️";
+              card.appendChild(em);
+            }
+            const nm = document.createElement("div");
+            nm.className = "g-name"; nm.textContent = g.n;
+            card.appendChild(nm);
+            grid.appendChild(card);
+          });
+        }
+        const prof = document.getElementById("barberProfiles");
+        if (prof) {
+          prof.replaceChildren();
+          (CFG.barbers || []).forEach(function (b) {
+            const card = document.createElement("div");
+            card.className = "barber-card";
+            const em = document.createElement("span");
+            em.className = "b-emoji"; em.textContent = b.e || "💈";
+            const tx = document.createElement("div");
+            const nm = document.createElement("div");
+            nm.className = "b-name"; nm.textContent = b.n;
+            const rl = document.createElement("div");
+            rl.className = "b-role"; rl.textContent = b.r || "";
+            tx.appendChild(nm); tx.appendChild(rl);
+            card.appendChild(em); card.appendChild(tx);
+            prof.appendChild(card);
+          });
+        }
+        const rev = document.getElementById("reviewsList");
+        if (rev) {
+          rev.replaceChildren();
+          (CFG.reviews || []).forEach(function (r) {
+            const card = document.createElement("div");
+            card.className = "review-card";
+            const st = document.createElement("div");
+            st.className = "r-stars"; st.textContent = "★★★★★".slice(0, r.s || 5);
+            const tx = document.createElement("div");
+            tx.textContent = r.t;
+            const nm = document.createElement("div");
+            nm.className = "r-name"; nm.textContent = "— " + r.n;
+            card.appendChild(st); card.appendChild(tx); card.appendChild(nm);
+            rev.appendChild(card);
+          });
+        }
+        const btnReview = document.getElementById("btnReview");
+        if (btnReview) btnReview.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! ስለ ኡስማን ፀጉር ቤት አስተያየት መስጠት እፈልጋለሁ:");
+        const btnGift = document.getElementById("btnGift");
+        if (btnGift) btnGift.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! የስጦታ ካርድ መግዛት እፈልጋለሁ።");
+        const row = document.getElementById("socialRow");
+        if (row) {
+          row.replaceChildren();
+          const links = [["✈️ Telegram", "https://t.me/" + CFG.telegram]];
+          if (CFG.tiktok) links.push(["🎵 TikTok", "https://www.tiktok.com/@" + CFG.tiktok]);
+          if (CFG.instagram) links.push(["📸 Instagram", "https://www.instagram.com/" + CFG.instagram]);
+          links.forEach(function (pair) {
+            const a = document.createElement("a");
+            a.className = "social-btn"; a.href = pair[1];
+            a.target = "_blank"; a.rel = "noopener noreferrer";
+            a.textContent = pair[0];
+            row.appendChild(a);
+          });
+        }
+        renderBarberChips();
+      }
+
+      renderHeader();
+      renderExtras();
           renderTimes();
           el.secTime.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
