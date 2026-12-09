@@ -50,7 +50,7 @@
 
       // አገልግሎቶችን ለመጨመር፣ ለማጥፋት ወይም ዋጋ ለመቀየር ከታች ያለውን ዝርዝር ይቀይሩ፦
       // - አዲስ ለመጨመር፦ አንድ መስመር ይቅዱና አዶ (i)፣ ስም (n) እና ዋጋ (p) ይጻፉ
-      // - ዋጋ 0 ከሆነ "ዋጋ ይጠይቁ" ተብሎ ይታያል
+      // - ዋጋ 0 ከሆነ ምንም ዋጋ አይታይም (የቆይታ ጊዜ ብቻ)
       // - ለማጥፋት፦ መስመሩን ያጥፉ ወይም መጀመሪያው ላይ // ያስገቡ
       address: "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ", // Shop address shown under the shop name
 
@@ -1226,7 +1226,10 @@
       }
 
       function formatPrice(p) {
-        return p > 0 ? p + " ብር" : "ዋጋ ይጠይቁ";
+        return p > 0 ? p + " ብር" : "";
+      }
+      function priceSuffix(svc) {
+        return svc.p > 0 ? " (" + formatPrice(svc.p) + ")" : "";
       }
 
       function toIsoDate(d) {
@@ -1533,7 +1536,7 @@
 
           const price = document.createElement("span");
           price.className = "service-price";
-          price.textContent = formatPrice(svc.p) + (svc.d ? " · " + svc.d + " ደቂቃ" : "");
+          price.textContent = [formatPrice(svc.p), svc.d ? svc.d + " ደቂቃ" : ""].filter(Boolean).join(" · ");
 
           btn.appendChild(left);
           btn.appendChild(price);
@@ -1727,7 +1730,7 @@
 
       function updateBarAndProgress() {
         const svc = CFG.services[state.serviceIndex];
-        el.barService.textContent = svc ? (svc.i + " " + svc.n + " · " + formatPrice(svc.p)) : "";
+        el.barService.textContent = svc ? (svc.i + " " + svc.n + (svc.p > 0 ? " · " + formatPrice(svc.p) : "")) : "";
 
         const datePart = state.selectedDate ? state.selectedDate.label : "ቀን አልተመረጠም";
         const timePart = state.selectedSlot !== null ? getEthTimeParts(state.selectedSlot).ethStr : "ሰዓት አልተመረጠም";
@@ -1762,7 +1765,7 @@
         const westTime = formatWesternTime(slotMinutes);
         return [
           "ሰላም! አዲስ የፀጉር ቤት ቀጠሮ",
-          "አገልግሎት: " + svc.n + " (" + formatPrice(svc.p) + ")",
+          "አገልግሎት: " + svc.n + priceSuffix(svc),
           "ባርበር: " + state.barberChoice,
           "ቀን: " + dateObj.label + " " + dateObj.ethYear + " ዓ.ም",
           "ሰዓት: " + ethTime + " (" + westTime + ")",
@@ -1782,7 +1785,7 @@
 
         el.ticketBox.replaceChildren();
         const rows = [
-          ["አገልግሎት", svc.i + " " + svc.n + " (" + formatPrice(svc.p) + ")"],
+          ["አገልግሎት", svc.i + " " + svc.n + priceSuffix(svc)],
           ["ባርበር", state.barberChoice],
           ["ቀን", state.selectedDate.label],
           ["ሰዓት", ethTime],
