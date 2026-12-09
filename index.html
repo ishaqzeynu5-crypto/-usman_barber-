@@ -61,14 +61,14 @@
       // ===== Extra sections (added 2026-12-09) — edit freely =====
       newClientOffer: "አዲስ ደንበኞች 10% ቅናሽ!", // Offer banner text ("" hides it)
       barbers: [
-        { n: "ኡስማን", r: "ዋና ባርበር", e: "💈" },
+        { n: "ኡስማን", ne: "Usman", r: "ዋና ባርበር", re: "Master Barber", e: "💈" },
         // ሌላ ባርበር ለመጨመር፦ { n: "ስም", r: "ባርበር", e: "✂️" },
       ],
       gallery: [
-        { e: "💇‍♂️", n: "ፌድ (Fade)" },
-        { e: "✂️", n: "ክላሲክ ቁረጣ" },
-        { e: "🪒", n: "የፂም ዲዛይን" },
-        { e: "👦", n: "የልጆች ቁረጣ" },
+        { e: "💇‍♂️", n: "ፌድ (Fade)", ne: "Fade" },
+        { e: "✂️", n: "ክላሲክ ቁረጣ", ne: "Classic Cut" },
+        { e: "🪒", n: "የፂም ዲዛይን", ne: "Beard Design" },
+        { e: "👦", n: "የልጆች ቁረጣ", ne: "Kids Cut" },
         // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም" },
       ],
       reviews: [
@@ -78,10 +78,10 @@
       instagram: "", // Instagram username without @ (empty = hidden)
 
       services: [
-        { i: "✂️", n: "ፀጉር", p: 0, d: 45 },
-        { i: "💈", n: "ፀጉር እና ፂም", p: 0, d: 60 },
-        { i: "🧴", n: "ሻምፖ", p: 0, d: 20 },
-        { i: "♨️", n: "እስቲም", p: 0, d: 30 },
+        { i: "✂️", n: "ፀጉር", ne: "Haircut", p: 0, d: 45 },
+        { i: "💈", n: "ፀጉር እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
+        { i: "🧴", n: "ሻምፖ", ne: "Shampoo", p: 0, d: 20 },
+        { i: "♨️", n: "እስቲም", ne: "Steam", p: 0, d: 30 },
       ],
     };
   </script>
@@ -958,9 +958,9 @@
       <div class="hero-top">
         <div class="hero-badge">
           <span class="hero-dot" aria-hidden="true"></span>
-          <span>ቀጠሮ መያዣ</span>
+          <span data-t="badge">ቀጠሮ መያዣ</span>
         </div>
-        <button class="admin-toggle" id="adminToggleBtn" type="button">🔒 ባርበር</button>
+        <span style="display:flex;gap:8px"><button class="admin-toggle" id="langToggleBtn" type="button">EN</button><button class="admin-toggle" id="adminToggleBtn" type="button">🔒 ባርበር</button></span>
       </div>
       <img class="hero-logo" src="logo.webp" alt="USMI BARBER" width="118" height="118">
       <h1 id="shopName"></h1>
@@ -983,7 +983,7 @@
         <div class="section-head">
           <h2 class="section-title">
             <span class="step-num">1</span>
-            <span>አገልግሎት ይምረጡ</span>
+            <span data-t="step1">አገልግሎት ይምረጡ</span>
           </h2>
         </div>
         <div class="services-grid" id="servicesList"></div>
@@ -994,7 +994,7 @@
         <div class="section-head">
           <h2 class="section-title">
             <span class="step-num">2</span>
-            <span>ቀን ይምረጡ</span>
+            <span data-t="step2">ቀን ይምረጡ</span>
           </h2>
         </div>
         <div class="dates-row" id="datesList"></div>
@@ -1005,7 +1005,7 @@
         <div class="section-head">
           <h2 class="section-title">
             <span class="step-num">3</span>
-            <span>ሰዓት ይምረጡ</span>
+            <span data-t="step3">ሰዓት ይምረጡ</span>
           </h2>
         </div>
         <div class="card-panel" id="timePanel"></div>
@@ -1016,21 +1016,21 @@
         <div class="section-head">
           <h2 class="section-title">
             <span class="step-num">4</span>
-            <span>ስም እና ስልክ</span>
+            <span data-t="step4">ስም እና ስልክ</span>
           </h2>
         </div>
         <div class="card-panel">
           <div class="field">
-            <label>ባርበር ምርጫ</label>
+            <label data-t="lblBarber">ባርበር ምርጫ</label>
             <div class="barber-chips" id="barberChips"></div>
           </div>
           <div class="field">
-            <label for="inputName">ስም</label>
-            <input id="inputName" type="text" autocomplete="name" placeholder="ሙሉ ስምዎን ያስገቡ">
+            <label for="inputName" data-t="lblName">ስም</label>
+            <input id="inputName" type="text" autocomplete="name" placeholder="ሙሉ ስምዎን ያስገቡ" data-tph="phName">
             <div class="field-error" id="errName"></div>
           </div>
           <div class="field">
-            <label for="inputPhone">ስልክ ቁጥር</label>
+            <label for="inputPhone" data-t="lblPhone">ስልክ ቁጥር</label>
             <input id="inputPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
             <div class="field-error" id="errPhone"></div>
           </div>
@@ -1041,56 +1041,56 @@
     <!-- Extra Sections: Gallery / Barbers / Reviews / Gift / FAQ / Social -->
     <div id="extraSections">
       <section class="section" id="secWhy">
-        <div class="section-head"><h2 class="section-title"><span>👑</span><span>ለምን እኛን ይመርጣሉ?</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>👑</span><span data-t="secWhy">ለምን እኛን ይመርጣሉ?</span></h2></div>
         <div class="info-grid">
-          <div class="why-card"><div class="w-emoji">💈</div><div class="w-title">ዘመናዊ ቅጦች</div><div class="w-text">የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች</div></div>
-          <div class="why-card"><div class="w-emoji">👑</div><div class="w-title">የቅንጦት ልምድ</div><div class="w-text">ምቹ እና ንጹሕ የሱቅ አካባቢ</div></div>
-          <div class="why-card"><div class="w-emoji">⭐</div><div class="w-title">ምርጥ አገልግሎት</div><div class="w-text">በጥንቃቄ እና በትክክለኛነት</div></div>
-          <div class="why-card"><div class="w-emoji">📅</div><div class="w-title">ቀላል ቀጠሮ</div><div class="w-text">በኦንላይን በሰከንዶች ውስጥ ይያዙ</div></div>
+          <div class="why-card"><div class="w-emoji">💈</div><div class="w-title" data-t="why1t">ዘመናዊ ቅጦች</div><div class="w-text" data-t="why1x">የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች</div></div>
+          <div class="why-card"><div class="w-emoji">👑</div><div class="w-title" data-t="why2t">የቅንጦት ልምድ</div><div class="w-text" data-t="why2x">ምቹ እና ንጹሕ የሱቅ አካባቢ</div></div>
+          <div class="why-card"><div class="w-emoji">⭐</div><div class="w-title" data-t="why3t">ምርጥ አገልግሎት</div><div class="w-text" data-t="why3x">በጥንቃቄ እና በትክክለኛነት</div></div>
+          <div class="why-card"><div class="w-emoji">📅</div><div class="w-title" data-t="why4t">ቀላል ቀጠሮ</div><div class="w-text" data-t="why4x">በኦንላይን በሰከንዶች ውስጥ ይያዙ</div></div>
         </div>
       </section>
 
       <section class="section" id="secGallery">
-        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span>የቅጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span data-t="secGallery">የቅጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
         <div class="info-grid" id="galleryGrid"></div>
       </section>
 
       <section class="section" id="secBarbers">
-        <div class="section-head"><h2 class="section-title"><span>💈</span><span>ባርበሮቻችን</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>💈</span><span data-t="secBarbers">ባርበሮቻችን</span></h2></div>
         <div id="barberProfiles"></div>
       </section>
 
 
 
       <section class="section" id="secAbout">
-        <div class="section-head"><h2 class="section-title"><span>💈</span><span>ስለ ኡስማን</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>💈</span><span data-t="secAbout">ስለ ኡስማን</span></h2></div>
         <div class="about-card">
-          <p><strong style="color:var(--text)">USMI BARBER</strong> — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
-          <p>ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
-          <p>ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።</p>
+          <p data-t="about1">USMI BARBER — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
+          <p data-t="about2">ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
+          <p data-t="about3">ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።</p>
         </div>
       </section>
 
       <section class="section" id="secContact">
-        <div class="section-head"><h2 class="section-title"><span>📞</span><span>ያግኙን</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>📞</span><span data-t="secContact">ያግኙን</span></h2></div>
         <div class="contact-row">
-          <a class="social-btn" id="btnContactCall" href="#">📞 ደውሉ — 0920630767</a>
+          <a class="social-btn" id="btnContactCall" href="#" data-t="contactCall">📞 ደውሉ — 0920630767</a>
           <a class="social-btn" id="btnContactWa" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
           <a class="social-btn" id="btnContactTg" href="#" target="_blank" rel="noopener noreferrer">✈️ Telegram — @Usmihamza20</a>
         </div>
       </section>
 
       <section class="section" id="secFaq">
-        <div class="section-head"><h2 class="section-title"><span>❓</span><span>ተደጋጋሚ ጥያቄዎች</span></h2></div>
-        <details class="faq-item"><summary>ያለ ቀጠሮ መምጣት ይቻላል?</summary><p>አዎ፣ ክፍት ሰዓት ካለ እንቀበላለን። ግን ሰዓትዎን ለማረጋገጥ አስቀድመው ቀጠሮ ቢይዙ ይመረጣል።</p></details>
-        <details class="faq-item"><summary>ቀጠሮዬን እንዴት እሰርዛለሁ / አዛውራለሁ?</summary><p>በስልክ 0920630767 በመደወል ወይም በ Telegram መልዕክት በመላክ ቀጠሮዎን መሰረዝ ወይም ማዛወር ይችላሉ።</p></details>
-        <details class="faq-item"><summary>የሥራ ሰዓታችሁ ስንት ነው?</summary><p>በየቀኑ ከጠዋት 4:00 እስከ ምሽት 2:30 (10:00 AM – 8:30 PM) ክፍት ነን።</p></details>
-        <details class="faq-item"><summary>አድራሻችሁ የት ነው?</summary><p>📍 ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ።</p></details>
-        <details class="faq-item"><summary>ክፍያ እንዴት ነው?</summary><p>ዋጋው እንደ አገልግሎቱ ይለያያል — ሲመጡ ባርበሩ ያረጋግጥልዎታል።</p></details>
+        <div class="section-head"><h2 class="section-title"><span>❓</span><span data-t="secFaq">ተደጋጋሚ ጥያቄዎች</span></h2></div>
+        <details class="faq-item"><summary data-t="faq1q">ያለ ቀጠሮ መምጣት ይቻላል?</summary><p data-t="faq1a">አዎ፣ ክፍት ሰዓት ካለ እንቀበላለን። ግን ሰዓትዎን ለማረጋገጥ አስቀድመው ቀጠሮ ቢይዙ ይመረጣል።</p></details>
+        <details class="faq-item"><summary data-t="faq2q">ቀጠሮዬን እንዴት እሰርዛለሁ / አዛውራለሁ?</summary><p data-t="faq2a">በስልክ 0920630767 በመደወል ወይም በ Telegram መልዕክት በመላክ ቀጠሮዎን መሰረዝ ወይም ማዛወር ይችላሉ።</p></details>
+        <details class="faq-item"><summary data-t="faq3q">የሥራ ሰዓታችሁ ስንት ነው?</summary><p data-t="faq3a">በየቀኑ ከጠዋት 4:00 እስከ ምሽት 2:30 (10:00 AM – 8:30 PM) ክፍት ነን።</p></details>
+        <details class="faq-item"><summary data-t="faq4q">አድራሻችሁ የት ነው?</summary><p data-t="faq4a">📍 ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ።</p></details>
+        <details class="faq-item"><summary data-t="faq5q">ክፍያ እንዴት ነው?</summary><p data-t="faq5a">ዋጋው እንደ አገልግሎቱ ይለያያል — ሲመጡ ባርበሩ ያረጋግጥልዎታል።</p></details>
       </section>
 
       <section class="section" id="secSocial">
-        <div class="section-head"><h2 class="section-title"><span>📱</span><span>ይከተሉን</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>📱</span><span data-t="secSocial">ይከተሉን</span></h2></div>
         <div class="social-row" id="socialRow"></div>
       </section>
     </div>
@@ -1103,20 +1103,20 @@
             <path class="check-path" d="M8 18.5 L15 25.5 L28 11.5"></path>
           </svg>
         </div>
-        <h2 class="success-title">ቀጠሮዎ ዝግጁ ነው</h2>
+        <h2 class="success-title" data-t="successTitle">ቀጠሮዎ ዝግጁ ነው</h2>
 
         <div class="ticket" id="ticketBox"></div>
 
         <div class="action-stack">
-          <a id="btnTelegram" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">በ Telegram ላክ</a>
-          <a id="btnCall" class="btn-secondary" href="#">📞 ደውል</a>
-          <button id="btnCopy" class="btn-secondary" type="button">መልዕክቱን ኮፒ አድርግ</button>
+          <a id="btnTelegram" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer" data-t="btnSendTg">በ Telegram ላክ</a>
+          <a id="btnCall" class="btn-secondary" href="#" data-t="btnCall">📞 ደውል</a>
+          <button id="btnCopy" class="btn-secondary" type="button" data-t="btnCopy">መልዕክቱን ኮፒ አድርግ</button>
           <div id="copyFeedback" class="copy-feedback"></div>
           <textarea id="copyFallback" class="copy-fallback hidden" rows="4" readonly></textarea>
-          <button id="btnReset" class="btn-secondary" type="button">አዲስ ቀጠሮ</button>
+          <button id="btnReset" class="btn-secondary" type="button" data-t="btnNew">አዲስ ቀጠሮ</button>
         </div>
 
-        <p class="success-note">ቀጠሮው የሚረጋገጠው ባርበሩ መልዕክቱን ሲመልስ ነው።</p>
+        <p class="success-note" data-t="successNote">ቀጠሮው የሚረጋገጠው ባርበሩ መልዕክቱን ሲመልስ ነው።</p>
       </div>
     </section>
   </main>
@@ -1124,15 +1124,15 @@
   <!-- Barber PIN Modal -->
   <div class="modal-backdrop hidden" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="modal-card">
-      <h3 class="modal-title" id="pinModalTitle">የባርበር መግቢያ</h3>
-      <p class="modal-sub">ሰዓቶችን OFF ለማድረግ 4 አሃዝ ቁጥር (PIN) ያስገቡ</p>
+      <h3 class="modal-title" id="pinModalTitle" data-t="pinTitle">የባርበር መግቢያ</h3>
+      <p class="modal-sub" data-t="pinSub">ሰዓቶችን OFF ለማድረግ 4 አሃዝ ቁጥር (PIN) ያስገቡ</p>
       <div class="field">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
         <div class="field-error" id="pinError"></div>
       </div>
       <div class="modal-actions">
-        <button class="btn-secondary" id="pinCancelBtn" type="button">ተመለስ</button>
-        <button class="btn-primary" id="pinConfirmBtn" type="button">ክፈት</button>
+        <button class="btn-secondary" id="pinCancelBtn" type="button" data-t="pinCancel">ተመለስ</button>
+        <button class="btn-primary" id="pinConfirmBtn" type="button" data-t="pinOpen">ክፈት</button>
       </div>
     </div>
   </div>
@@ -1156,6 +1156,8 @@
          CONSTANTS & STATE
          ======================================================================= */
       const WEEKDAYS_AM = ["እሁድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "አርብ", "ቅዳሜ"];
+      const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const ETH_MONTHS_EN = ["Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit", "Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagumen"];
       const ETH_MONTHS_AM = [
         "መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት",
         "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"
@@ -1170,12 +1172,140 @@
         name: "",
         phone: "",
         barberChoice: "ማንም ይሁን",
+        barberChoiceLabel: "ማንም ይሁን",
         submittedMessage: "",
         dbGallery: null,
         adminMode: false,
         bookedMap: {},      // { "YYYY-MM-DD": [600, 630, ...] }
         offMap: {}          // { "YYYY-MM-DD": [720, ...] }
       };
+
+      /* =======================================================================
+         LANGUAGE (አማርኛ / English)
+         ======================================================================= */
+      let lang = "am";
+      try { lang = localStorage.getItem("usman_barber_lang") || "am"; } catch (e) {}
+      if (lang !== "en") lang = "am";
+      const STR = {
+        badge: ["ቀጠሮ መያዣ", "Appointment Booking"],
+        step1: ["አገልግሎት ይምረጡ", "Choose a Service"],
+        step2: ["ቀን ይምረጡ", "Choose a Date"],
+        step3: ["ሰዓት ይምረጡ", "Choose a Time"],
+        step4: ["ስም እና ስልክ", "Name & Phone"],
+        lblBarber: ["ባርበር ምርጫ", "Barber Choice"],
+        lblName: ["ስም", "Name"],
+        lblPhone: ["ስልክ ቁጥር", "Phone Number"],
+        phName: ["ሙሉ ስምዎን ያስገቡ", "Enter your full name"],
+        successTitle: ["ቀጠሮዎ ዝግጁ ነው", "Your appointment is ready"],
+        successNote: ["ቀጠሮው የሚረጋገጠው ባርበሩ መልዕክቱን ሲመልስ ነው።", "Your booking is confirmed when the barber replies to your message."],
+        btnSendTg: ["በ Telegram ላክ", "Send via Telegram"],
+        btnCall: ["📞 ደውል", "📞 Call"],
+        btnCopy: ["መልዕክቱን ኮፒ አድርግ", "Copy the message"],
+        btnNew: ["አዲስ ቀጠሮ", "New Appointment"],
+        secWhy: ["ለምን እኛን ይመርጣሉ?", "Why Choose Us?"],
+        secGallery: ["የቅጥ ስብስብ — የሥራ ናሙናዎች", "Haircut Collection — Our Work"],
+        secBarbers: ["ባርበሮቻችን", "Our Barbers"],
+        secAbout: ["ስለ ኡስማን", "About Usman"],
+        secContact: ["ያግኙን", "Contact Us"],
+        secFaq: ["ተደጋጋሚ ጥያቄዎች", "FAQ"],
+        secSocial: ["ይከተሉን", "Follow Us"],
+        why1t: ["ዘመናዊ ቅጦች", "Modern Styles"],
+        why1x: ["የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች", "Latest fades & hairstyles"],
+        why2t: ["የቅንጦት ልምድ", "Luxury Experience"],
+        why2x: ["ምቹ እና ንጹሕ የሱቅ አካባቢ", "Comfortable, clean shop"],
+        why3t: ["ምርጥ አገልግሎት", "Premium Service"],
+        why3x: ["በጥንቃቄ እና በትክክለኛነት", "Care & precision in every cut"],
+        why4t: ["ቀላል ቀጠሮ", "Easy Booking"],
+        why4x: ["በኦንላይን በሰከንዶች ውስጥ ይያዙ", "Book online in seconds"],
+        about1: ["USMI BARBER — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።", "USMI BARBER — a men's haircut and grooming shop at Lomi Meda."],
+        about2: ["ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።", "Usman serves every client with care and precision — modern fades, classic cuts, beard design and full grooming."],
+        about3: ["ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።", "Our goal is simple: every client leaves confident and feeling great."],
+        faq1q: ["ያለ ቀጠሮ መምጣት ይቻላል?", "Can I walk in without an appointment?"],
+        faq1a: ["አዎ፣ ክፍት ሰዓት ካለ እንቀበላለን። ግን ሰዓትዎን ለማረጋገጥ አስቀድመው ቀጠሮ ቢይዙ ይመረጣል።", "Yes, if a slot is open. But booking ahead is best to secure your time."],
+        faq2q: ["ቀጠሮዬን እንዴት እሰርዛለሁ / አዛውራለሁ?", "How do I cancel or move my appointment?"],
+        faq2a: ["በስልክ 0920630767 በመደወል ወይም በ Telegram መልዕክት በመላክ ቀጠሮዎን መሰረዝ ወይም ማዛወር ይችላሉ።", "Call 0920630767 or message us on Telegram to cancel or reschedule."],
+        faq3q: ["የሥራ ሰዓታችሁ ስንት ነው?", "What are your opening hours?"],
+        faq3a: ["በየቀኑ ከጠዋት 4:00 እስከ ምሽት 2:30 (10:00 AM – 8:30 PM) ክፍት ነን።", "Open every day, 10:00 AM – 8:30 PM."],
+        faq4q: ["አድራሻችሁ የት ነው?", "Where are you located?"],
+        faq4a: ["📍 ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ።", "📍 Lomi Meda, just below Dashen Bank."],
+        faq5q: ["ክፍያ እንዴት ነው?", "How does payment work?"],
+        faq5a: ["ዋጋው እንደ አገልግሎቱ ይለያያል — ሲመጡ ባርበሩ ያረጋግጥልዎታል።", "Prices depend on the service — the barber will confirm when you arrive."],
+        contactCall: ["📞 ደውሉ — 0920630767", "📞 Call — +251 920 630 767"],
+        pinTitle: ["የባርበር መግቢያ", "Barber Login"],
+        pinSub: ["ሰዓቶችን OFF ለማድረግ 4 አሃዝ ቁጥር (PIN) ያስገቡ", "Enter the 4-digit PIN to manage time slots"],
+        pinCancel: ["ተመለስ", "Back"],
+        pinOpen: ["ክፈት", "Unlock"],
+        open: ["ክፍት", "Open"],
+        birr: ["ብር", "ETB"],
+        min: ["ደቂቃ", "min"],
+        today: ["ዛሬ", "Today"],
+        addr: ["ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ", "Lomi Meda, below Dashen Bank"],
+        offer: ["አዲስ ደንበኞች 10% ቅናሽ!", "New clients: 10% off!"],
+        hintPickDate: ["ሰዓቶችን ለማየት መጀመሪያ ቀን ይምረጡ", "Pick a date first to see the times"],
+        noSlotsToday: ["ለዛሬ ክፍት ሰዓት አልቀረም — እባክዎ ሌላ ቀን ይምረጡ", "No open slots left today — please pick another day"],
+        noSlotsDay: ["ለዚህ ቀን ክፍት ሰዓት የለም — እባክዎ ሌላ ቀን ይምረጡ", "No open slots on this day — please pick another day"],
+        adminBanner: ["ሰዓት ለመዝጋት/ለመክፈት ይንኩ (OFF)", "Tap a slot to close/open it (OFF)"],
+        dayOff: ["ቀኑን OFF", "Close Day"],
+        dayOn: ["ቀኑን ክፈት", "Open Day"],
+        grpDay: ["☀️ ቀን", "☀️ Daytime"],
+        grpEvening: ["🌙 ማታ", "🌙 Evening"],
+        grpNight: ["🌙 ሌሊት", "🌙 Night"],
+        noDate: ["ቀን አልተመረጠም", "No date selected"],
+        noTime: ["ሰዓት አልተመረጠም", "No time selected"],
+        ctaDate: ["ቀን ይምረጡ", "Choose a date"],
+        ctaTime: ["ሰዓት ይምረጡ", "Choose a time"],
+        ctaName: ["ስም ያስገቡ", "Enter your name"],
+        ctaPhone: ["ስልክ ያስገቡ", "Enter your phone"],
+        ctaReady: ["ቀጠሮ ያዝ", "Book Appointment"],
+        errName: ["ቢያንስ 2 ፊደል ስም ያስገቡ", "Enter a name (at least 2 characters)"],
+        errPhone: ["ትክክለኛ ስልክ ቁጥር ያስገቡ (ቢያንስ 9 አሃዝ)", "Enter a valid phone number (at least 9 digits)"],
+        errPin: ["የተሳሳተ PIN ነው", "Incorrect PIN"],
+        tService: ["አገልግሎት", "Service"],
+        tBarber: ["ባርበር", "Barber"],
+        tDate: ["ቀን", "Date"],
+        tTime: ["ሰዓት", "Time"],
+        tName: ["ስም", "Name"],
+        tPhone: ["ስልክ", "Phone"],
+        copied: ["መልዕክቱ ተኮፒቷል!", "Message copied!"],
+        anyone: ["ማንም ይሁን", "Anyone"],
+        galAdd: ["አዲስ ናሙና ጨምር", "Add New Sample"],
+        galName: ["የቅጡ ስም", "Style name"],
+        galAddBtn: ["ጨምር", "Add"],
+        galDel: ["አስወግድ", "Delete"],
+        galAlert: ["መጀመሪያ ፎቶ ይምረጡ", "Choose a photo first"],
+        galSample: ["ናሙና", "Sample"],
+        booked: ["ተይዟል", "Booked"]
+      };
+      function T(k) { const v = STR[k]; return v ? v[lang === "en" ? 1 : 0] : k; }
+      function svcName(svc) { return lang === "en" ? (svc.ne || svc.n) : svc.n; }
+      function slotText(minutes) { return lang === "en" ? formatWesternTime(minutes) : getEthTimeParts(minutes).ethStr; }
+      function dateLabel(d) {
+        if (!d) return "";
+        if (lang === "en") {
+          return (d.isToday ? "Today (" + WEEKDAYS_EN[d.weekday] + ")" : WEEKDAYS_EN[d.weekday]) + " · " + ETH_MONTHS_EN[d.month - 1] + " " + d.day;
+        }
+        return d.label;
+      }
+      function applyLang() {
+        document.documentElement.lang = lang === "en" ? "en" : "am";
+        document.title = lang === "en" ? "USMI BARBER — Book Appointment" : "USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ";
+        document.querySelectorAll("[data-t]").forEach(function (elm) {
+          const v = STR[elm.getAttribute("data-t")];
+          if (v) elm.textContent = v[lang === "en" ? 1 : 0];
+        });
+        document.querySelectorAll("[data-tph]").forEach(function (elm) {
+          const v = STR[elm.getAttribute("data-tph")];
+          if (v) elm.placeholder = v[lang === "en" ? 1 : 0];
+        });
+        const lt = document.getElementById("langToggleBtn");
+        if (lt) lt.textContent = lang === "en" ? "አማርኛ" : "EN";
+        renderHeader();
+        renderServices();
+        renderDates();
+        renderTimes();
+        renderExtras();
+        updateBarAndProgress();
+      }
 
       /* =======================================================================
          DOM REFERENCES
@@ -1261,7 +1391,7 @@
       }
 
       function formatPrice(p) {
-        return p > 0 ? p + " ብር" : "";
+        return p > 0 ? p + " " + T("birr") : "";
       }
       function priceSuffix(svc) {
         return svc.p > 0 ? " (" + formatPrice(svc.p) + ")" : "";
@@ -1314,6 +1444,7 @@
             iso: iso,
             isToday: isToday,
             weekLabel: weekLabel,
+            weekday: weekday,
             weekdayName: WEEKDAYS_AM[weekday],
             day: eth.day,
             month: eth.month,
@@ -1542,11 +1673,11 @@
         if (amEl && CFG.shopAm) amEl.textContent = CFG.shopAm;
         const openEth = getEthTimeParts(CFG.open).ethStr;
         const closeEth = getEthTimeParts(CFG.close).ethStr;
-        el.shopHours.textContent = "ክፍት · " + openEth + " – " + closeEth;
+        el.shopHours.textContent = T("open") + " · " + (lang === "en" ? formatWesternTime(CFG.open) + " – " + formatWesternTime(CFG.close) : openEth + " – " + closeEth);
         const addrEl = document.getElementById("shopAddress");
-        if (addrEl && CFG.address) addrEl.textContent = "📍 " + CFG.address;
+        if (addrEl) addrEl.textContent = "📍 " + T("addr");
         el.adminToggleBtn.classList.toggle("active", state.adminMode);
-        el.adminToggleBtn.textContent = state.adminMode ? "🔓 ባርበር (ON)" : "🔒 ባርበር";
+        el.adminToggleBtn.textContent = state.adminMode ? (lang === "en" ? "🔓 Barber (ON)" : "🔓 ባርበር (ON)") : (lang === "en" ? "🔒 Barber" : "🔒 ባርበር");
       }
 
       function renderServices() {
@@ -1566,14 +1697,14 @@
 
           const name = document.createElement("span");
           name.className = "service-name";
-          name.textContent = svc.n;
+          name.textContent = svcName(svc);
 
           left.appendChild(icon);
           left.appendChild(name);
 
           const price = document.createElement("span");
           price.className = "service-price";
-          price.textContent = [formatPrice(svc.p), svc.d ? svc.d + " ደቂቃ" : ""].filter(Boolean).join(" · ");
+          price.textContent = [formatPrice(svc.p), svc.d ? svc.d + " " + T("min") : ""].filter(Boolean).join(" · ");
 
           btn.appendChild(left);
           btn.appendChild(price);
@@ -1602,7 +1733,7 @@
 
           const week = document.createElement("span");
           week.className = "date-week";
-          week.textContent = d.weekLabel;
+          week.textContent = lang === "en" ? (d.isToday ? "Today" : WEEKDAYS_EN[d.weekday]) : d.weekLabel;
 
           const day = document.createElement("span");
           day.className = "date-day";
@@ -1610,7 +1741,7 @@
 
           const month = document.createElement("span");
           month.className = "date-month";
-          month.textContent = d.monthName;
+          month.textContent = lang === "en" ? ETH_MONTHS_EN[d.month - 1] : d.monthName;
 
           chip.appendChild(week);
           chip.appendChild(day);
@@ -1640,7 +1771,7 @@
         if (!state.selectedDate) {
           const hint = document.createElement("div");
           hint.className = "time-hint";
-          hint.textContent = "ሰዓቶችን ለማየት መጀመሪያ ቀን ይምረጡ";
+          hint.textContent = T("hintPickDate");
           el.timePanel.appendChild(hint);
           return;
         }
@@ -1650,7 +1781,7 @@
           banner.className = "admin-banner";
 
           const txt = document.createElement("span");
-          txt.textContent = "ሰዓት ለመዝጋት/ለመክፈት ይንኩ (OFF)";
+          txt.textContent = T("adminBanner");
 
           const actions = document.createElement("div");
           actions.className = "admin-actions";
@@ -1658,7 +1789,7 @@
           const btnDayOff = document.createElement("button");
           btnDayOff.type = "button";
           btnDayOff.className = "mini-btn danger";
-          btnDayOff.textContent = "ቀኑን OFF";
+          btnDayOff.textContent = T("dayOff");
           btnDayOff.addEventListener("click", function () {
             setWholeDayOff(state.selectedDate, true);
           });
@@ -1666,7 +1797,7 @@
           const btnDayOn = document.createElement("button");
           btnDayOn.type = "button";
           btnDayOn.className = "mini-btn";
-          btnDayOn.textContent = "ቀኑን ክፈት";
+          btnDayOn.textContent = T("dayOn");
           btnDayOn.addEventListener("click", function () {
             setWholeDayOff(state.selectedDate, false);
           });
@@ -1682,22 +1813,20 @@
         if (slots.length === 0) {
           const empty = document.createElement("div");
           empty.className = "time-hint";
-          empty.textContent = state.selectedDate.isToday
-            ? "ለዛሬ ክፍት ሰዓት አልቀረም — እባክዎ ሌላ ቀን ይምረጡ"
-            : "ለዚህ ቀን ክፍት ሰዓት የለም — እባክዎ ሌላ ቀን ይምረጡ";
+          empty.textContent = state.selectedDate.isToday ? T("noSlotsToday") : T("noSlotsDay");
           el.timePanel.appendChild(empty);
           return;
         }
 
         const groups = {
-          day: { label: "☀️ ቀን", items: [] },
-          evening: { label: "🌙 ማታ", items: [] },
-          night: { label: "🌙 ሌሊት", items: [] }
+          day: { label: T("grpDay"), items: [] },
+          evening: { label: T("grpEvening"), items: [] },
+          night: { label: T("grpNight"), items: [] }
         };
 
         slots.forEach(function (m) {
           const info = getEthTimeParts(m);
-          groups[info.periodKey].items.push({ minutes: m, text: info.ethStr });
+          groups[info.periodKey].items.push({ minutes: m, text: slotText(m) });
         });
 
         ["day", "evening", "night"].forEach(function (key) {
@@ -1767,10 +1896,10 @@
 
       function updateBarAndProgress() {
         const svc = CFG.services[state.serviceIndex];
-        el.barService.textContent = svc ? (svc.i + " " + svc.n + (svc.p > 0 ? " · " + formatPrice(svc.p) : "")) : "";
+        el.barService.textContent = svc ? (svc.i + " " + svcName(svc) + (svc.p > 0 ? " · " + formatPrice(svc.p) : "")) : "";
 
-        const datePart = state.selectedDate ? state.selectedDate.label : "ቀን አልተመረጠም";
-        const timePart = state.selectedSlot !== null ? getEthTimeParts(state.selectedSlot).ethStr : "ሰዓት አልተመረጠም";
+        const datePart = state.selectedDate ? dateLabel(state.selectedDate) : T("noDate");
+        const timePart = state.selectedSlot !== null ? slotText(state.selectedSlot) : T("noTime");
         el.barDateTime.textContent = datePart + " · " + timePart;
 
         const step1Done = state.serviceIndex >= 0;
@@ -1784,13 +1913,7 @@
         el.prog[3].classList.toggle("done", step4Done);
 
         const next = getNextMissingStep();
-        const labels = {
-          date: "ቀን ይምረጡ",
-          time: "ሰዓት ይምረጡ",
-          name: "ስም ያስገቡ",
-          phone: "ስልክ ያስገቡ",
-          ready: "ቀጠሮ ያዝ"
-        };
+        const labels = { date: T("ctaDate"), time: T("ctaTime"), name: T("ctaName"), phone: T("ctaPhone"), ready: T("ctaReady") };
         el.ctaBtn.textContent = labels[next];
       }
 
@@ -1813,7 +1936,7 @@
 
       function showSuccess() {
         const svc = CFG.services[state.serviceIndex];
-        const ethTime = getEthTimeParts(state.selectedSlot).ethStr;
+        const ethTime = slotText(state.selectedSlot);
         const msg = buildBarberMessage(svc, state.selectedDate, state.selectedSlot, state.name, state.phone);
         state.submittedMessage = msg;
 
@@ -1822,12 +1945,12 @@
 
         el.ticketBox.replaceChildren();
         const rows = [
-          ["አገልግሎት", svc.i + " " + svc.n + priceSuffix(svc)],
-          ["ባርበር", state.barberChoice],
-          ["ቀን", state.selectedDate.label],
-          ["ሰዓት", ethTime],
-          ["ስም", state.name.trim()],
-          ["ስልክ", state.phone.trim()]
+          [T("tService"), svc.i + " " + svcName(svc) + priceSuffix(svc)],
+          [T("tBarber"), state.barberChoiceLabel || state.barberChoice],
+          [T("tDate"), dateLabel(state.selectedDate)],
+          [T("tTime"), ethTime],
+          [T("tName"), state.name.trim()],
+          [T("tPhone"), state.phone.trim()]
         ];
 
         rows.forEach(function (pair) {
@@ -1868,7 +1991,7 @@
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
-            el.copyFeedback.textContent = "መልዕክቱ ተኮፒቷል!";
+            el.copyFeedback.textContent = T("copied");
             return;
           }
           throw new Error("Clipboard API unavailable");
@@ -1935,7 +2058,7 @@
           renderTimes();
           el.secTime.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
-          el.pinError.textContent = "የተሳሳተ PIN ነው";
+          el.pinError.textContent = T("errPin");
         }
       }
 
@@ -1951,6 +2074,13 @@
         } else {
           openPinModal();
         }
+      });
+
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.addEventListener("click", function () {
+        lang = lang === "en" ? "am" : "en";
+        try { localStorage.setItem("usman_barber_lang", lang); } catch (e) {}
+        applyLang();
       });
 
       el.pinCancelBtn.addEventListener("click", closePinModal);
@@ -1986,13 +2116,13 @@
           return;
         }
         if (next === "name") {
-          el.errName.textContent = "ቢያንስ 2 ፊደል ስም ያስገቡ";
+          el.errName.textContent = T("errName");
           el.secInfo.scrollIntoView({ behavior: "smooth", block: "center" });
           el.inputName.focus();
           return;
         }
         if (next === "phone") {
-          el.errPhone.textContent = "ትክክለኛ ስልክ ቁጥር ያስገቡ (ቢያንስ 9 አሃዝ)";
+          el.errPhone.textContent = T("errPhone");
           el.secInfo.scrollIntoView({ behavior: "smooth", block: "center" });
           el.inputPhone.focus();
           return;
@@ -2058,13 +2188,13 @@
             card.appendChild(em);
           }
           const nm = document.createElement("div");
-          nm.className = "g-name"; nm.textContent = g.n || "";
+          nm.className = "g-name"; nm.textContent = lang === "en" ? (g.ne || g.n || "") : (g.n || "");
           card.appendChild(nm);
           if (state.adminMode && fromDb) {
             const del = document.createElement("button");
             del.type = "button";
             del.className = "mini-btn danger";
-            del.textContent = "\u12A0\u1235\u12C8\u130D\u12F5 (Delete)";
+            del.textContent = T("galDel");
             del.style.marginTop = "8px";
             del.addEventListener("click", function () {
               state.dbGallery.splice(idx, 1);
@@ -2080,10 +2210,10 @@
           add.className = "gallery-card";
           const title = document.createElement("div");
           title.className = "g-name";
-          title.textContent = "\u12A0\u12F2\u1235 \u1293\u1219\u1293 \u1328\u121D\u122D (Add sample)";
+          title.textContent = T("galAdd");
           const nameIn = document.createElement("input");
           nameIn.type = "text";
-          nameIn.placeholder = "\u12E8\u1245\u1321 \u1235\u121D (Style name)";
+          nameIn.placeholder = T("galName");
           nameIn.style.cssText = "width:100%;margin:10px 0 8px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit";
           const fileIn = document.createElement("input");
           fileIn.type = "file";
@@ -2092,12 +2222,12 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "mini-btn";
-          btn.textContent = "\u1328\u121D\u122D (Add)";
+          btn.textContent = T("galAddBtn");
           btn.addEventListener("click", function () {
-            if (!fileIn.files || !fileIn.files[0]) { alert("\u1218\u1300\u1218\u122A\u12EB \u134E\u1276 \u12ED\u121D\u1228\u1321 (Choose a photo first)"); return; }
+            if (!fileIn.files || !fileIn.files[0]) { alert(T("galAlert")); return; }
             compressImageFile(fileIn.files[0], function (dataUrl) {
               if (!state.dbGallery) state.dbGallery = [];
-              state.dbGallery.push({ img: dataUrl, n: nameIn.value.trim() || "\u1293\u1219\u1293" });
+              state.dbGallery.push({ img: dataUrl, n: nameIn.value.trim() || T("galSample") });
               saveGalleryToDb();
               renderGallery();
             });
@@ -2111,30 +2241,26 @@
         const wrap = document.getElementById("barberChips");
         if (!wrap) return;
         wrap.replaceChildren();
-        const options = CFG.barbers.map(function (b) { return b.n; }).concat(["ማንም ይሁን"]);
-        options.forEach(function (label) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "barber-chip" + (state.barberChoice === label ? " selected" : "");
-      chip.textContent = label;
-      chip.addEventListener("click", function () {
-        state.barberChoice = label;
-        const bc = document.getElementById("btnContactCall");
-        if (bc) bc.href = "tel:" + CFG.phone.replace(/\s+/g, "");
-        const bw = document.getElementById("btnContactWa");
-        if (bw) bw.href = "https://wa.me/" + CFG.phone.replace(/\D/g, "");
-        const bt = document.getElementById("btnContactTg");
-        if (bt) bt.href = "https://t.me/" + CFG.telegram;
-        renderBarberChips();
-      });
-      wrap.appendChild(chip);
+        const options = CFG.barbers.map(function (b) { return { am: b.n, en: b.ne || b.n }; }).concat([{ am: "ማንም ይሁን", en: "Anyone" }]);
+        options.forEach(function (opt) {
+          const label = lang === "en" ? opt.en : opt.am;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "barber-chip" + (state.barberChoice === opt.am ? " selected" : "");
+          chip.textContent = label;
+          chip.addEventListener("click", function () {
+            state.barberChoice = opt.am;
+            state.barberChoiceLabel = label;
+            renderBarberChips();
+          });
+          wrap.appendChild(chip);
         });
       }
 
       function renderExtras() {
         const offer = document.getElementById("offerBanner");
         if (offer && CFG.newClientOffer) {
-      offer.textContent = "🎉 " + CFG.newClientOffer;
+      offer.textContent = "🎉 " + T("offer");
       offer.classList.remove("hidden");
         }
         renderGallery();
@@ -2154,9 +2280,9 @@
         }
         const tx = document.createElement("div");
         const nm = document.createElement("div");
-        nm.className = "b-name"; nm.textContent = b.n;
+        nm.className = "b-name"; nm.textContent = lang === "en" ? (b.ne || b.n) : b.n;
         const rl = document.createElement("div");
-        rl.className = "b-role"; rl.textContent = b.r || "";
+        rl.className = "b-role"; rl.textContent = lang === "en" ? (b.re || b.r || "") : (b.r || "");
         tx.appendChild(nm); tx.appendChild(rl);
         card.appendChild(em); card.appendChild(tx);
         prof.appendChild(card);
@@ -2212,6 +2338,7 @@
       updateBarAndProgress();
       syncFromDb();
       syncGallery();
+      if (lang === "en") applyLang();
     })();
   </script>
 </body>
