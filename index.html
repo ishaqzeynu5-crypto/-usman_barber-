@@ -915,6 +915,16 @@
     /* ===== Extra sections ===== */
     #shopName { font-family: "Cinzel", "Times New Roman", serif; font-weight: 800; letter-spacing: 3px; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; }
     .shop-name-am { margin: 2px 0 8px; font-size: 17px; font-weight: 700; color: #efe9db; }
+    .hero-tagline { margin: 0 0 12px; font-size: 12.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-1); font-weight: 700; }
+    .hero-cta { display: inline-block; margin: 4px 0 14px; padding: 12px 26px; border-radius: 999px; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 15px; text-decoration: none; box-shadow: var(--shadow); }
+    .why-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 12px; text-align: center; box-shadow: var(--shadow); }
+    .why-card .w-emoji { font-size: 30px; }
+    .why-card .w-title { margin-top: 6px; font-weight: 800; font-size: 14.5px; }
+    .why-card .w-text { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 16px; box-shadow: var(--shadow); }
+    .about-card p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+    .about-card p:last-child { margin-bottom: 0; }
+    .contact-row { display: flex; flex-direction: column; gap: 10px; }
     .hero-logo { display: block; width: 118px; height: 118px; object-fit: cover; border-radius: 50%; margin: 10px auto 12px; border: 2px solid var(--gold-border); box-shadow: var(--shadow); }
     .offer-banner { display: inline-block; margin: 2px 0 14px; padding: 7px 14px; border-radius: 999px; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 13.5px; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -957,7 +967,9 @@
       <p class="shop-name-am" id="shopNameAm"></p>
       <p class="hero-hours" id="shopHours"></p>
       <p class="hero-hours" id="shopAddress" style="margin-top:-10px"></p>
+      <p class="hero-tagline">Confidence \u2022 Style \u2022 Precision \u2022 Luxury</p>
       <div><span class="offer-banner hidden" id="offerBanner"></span></div>
+      <div><a class="hero-cta" href="#secService">\u2702\uFE0F \u1240\u1320\u122E \u12ED\u12ED\u12D9 (Book Appointment)</a></div>
       <div class="progress" aria-label="የቀጠሮ ደረጃዎች">
         <div class="progress-seg" id="prog1"></div>
         <div class="progress-seg" id="prog2"></div>
@@ -1030,8 +1042,18 @@
 
     <!-- Extra Sections: Gallery / Barbers / Reviews / Gift / FAQ / Social -->
     <div id="extraSections">
+      <section class="section" id="secWhy">
+        <div class="section-head"><h2 class="section-title"><span>👑</span><span>ለምን እኛን ይመርጣሉ?</span></h2></div>
+        <div class="info-grid">
+          <div class="why-card"><div class="w-emoji">💈</div><div class="w-title">ዘመናዊ ቅጦች</div><div class="w-text">የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች</div></div>
+          <div class="why-card"><div class="w-emoji">👑</div><div class="w-title">የቅንጦት ልምድ</div><div class="w-text">ምቹ እና ንጹሕ የሱቅ አካባቢ</div></div>
+          <div class="why-card"><div class="w-emoji">⭐</div><div class="w-title">ምርጥ አገልግሎት</div><div class="w-text">በጥንቃቄ እና በትክክለኛነት</div></div>
+          <div class="why-card"><div class="w-emoji">📅</div><div class="w-title">ቀላል ቀጠሮ</div><div class="w-text">በኦንላይን በሰከንዶች ውስጥ ይያዙ</div></div>
+        </div>
+      </section>
+
       <section class="section" id="secGallery">
-        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span>የሥራ ናሙናዎች</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span>የቅጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
         <div class="info-grid" id="galleryGrid"></div>
       </section>
 
@@ -1041,6 +1063,24 @@
       </section>
 
 
+
+      <section class="section" id="secAbout">
+        <div class="section-head"><h2 class="section-title"><span>💈</span><span>ስለ ኡስማን</span></h2></div>
+        <div class="about-card">
+          <p><strong style="color:var(--text)">USMI BARBER</strong> — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
+          <p>ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
+          <p>ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።</p>
+        </div>
+      </section>
+
+      <section class="section" id="secContact">
+        <div class="section-head"><h2 class="section-title"><span>📞</span><span>ያግኙን</span></h2></div>
+        <div class="contact-row">
+          <a class="social-btn" id="btnContactCall" href="#">📞 ደውሉ — 0920630767</a>
+          <a class="social-btn" id="btnContactWa" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          <a class="social-btn" id="btnContactTg" href="#" target="_blank" rel="noopener noreferrer">✈️ Telegram — @Usmihamza20</a>
+        </div>
+      </section>
 
       <section class="section" id="secFaq">
         <div class="section-head"><h2 class="section-title"><span>❓</span><span>ተደጋጋሚ ጥያቄዎች</span></h2></div>
@@ -2081,6 +2121,12 @@
       chip.textContent = label;
       chip.addEventListener("click", function () {
         state.barberChoice = label;
+        const bc = document.getElementById("btnContactCall");
+        if (bc) bc.href = "tel:" + CFG.phone.replace(/\s+/g, "");
+        const bw = document.getElementById("btnContactWa");
+        if (bw) bw.href = "https://wa.me/" + CFG.phone.replace(/\D/g, "");
+        const bt = document.getElementById("btnContactTg");
+        if (bt) bt.href = "https://t.me/" + CFG.telegram;
         renderBarberChips();
       });
       wrap.appendChild(chip);
