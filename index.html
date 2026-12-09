@@ -1133,6 +1133,7 @@
         phone: "",
         barberChoice: "ማንም ይሁን",
         submittedMessage: "",
+        dbGallery: null,
         adminMode: false,
         bookedMap: {},      // { "YYYY-MM-DD": [600, 630, ...] }
         offMap: {}          // { "YYYY-MM-DD": [720, ...] }
@@ -1891,106 +1892,6 @@
         if (el.pinInput.value.trim() === String(CFG.adminPin)) {
           state.adminMode = true;
           closePinModal();
-          function renderBarberChips() {
-        const wrap = document.getElementById("barberChips");
-        if (!wrap) return;
-        wrap.replaceChildren();
-        const options = CFG.barbers.map(function (b) { return b.n; }).concat(["ማንም ይሁን"]);
-        options.forEach(function (label) {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "barber-chip" + (state.barberChoice === label ? " selected" : "");
-          chip.textContent = label;
-          chip.addEventListener("click", function () {
-            state.barberChoice = label;
-            renderBarberChips();
-          });
-          wrap.appendChild(chip);
-        });
-      }
-
-      function renderExtras() {
-        const offer = document.getElementById("offerBanner");
-        if (offer && CFG.newClientOffer) {
-          offer.textContent = "🎉 " + CFG.newClientOffer;
-          offer.classList.remove("hidden");
-        }
-        const grid = document.getElementById("galleryGrid");
-        if (grid) {
-          grid.replaceChildren();
-          (CFG.gallery || []).forEach(function (g) {
-            const card = document.createElement("div");
-            card.className = "gallery-card";
-            if (g.img) {
-              const im = document.createElement("img");
-              im.src = g.img; im.alt = g.n; im.loading = "lazy";
-              card.appendChild(im);
-            } else {
-              const em = document.createElement("div");
-              em.className = "g-emoji"; em.textContent = g.e || "✂️";
-              card.appendChild(em);
-            }
-            const nm = document.createElement("div");
-            nm.className = "g-name"; nm.textContent = g.n;
-            card.appendChild(nm);
-            grid.appendChild(card);
-          });
-        }
-        const prof = document.getElementById("barberProfiles");
-        if (prof) {
-          prof.replaceChildren();
-          (CFG.barbers || []).forEach(function (b) {
-            const card = document.createElement("div");
-            card.className = "barber-card";
-            const em = document.createElement("span");
-            em.className = "b-emoji"; em.textContent = b.e || "💈";
-            const tx = document.createElement("div");
-            const nm = document.createElement("div");
-            nm.className = "b-name"; nm.textContent = b.n;
-            const rl = document.createElement("div");
-            rl.className = "b-role"; rl.textContent = b.r || "";
-            tx.appendChild(nm); tx.appendChild(rl);
-            card.appendChild(em); card.appendChild(tx);
-            prof.appendChild(card);
-          });
-        }
-        const rev = document.getElementById("reviewsList");
-        if (rev) {
-          rev.replaceChildren();
-          (CFG.reviews || []).forEach(function (r) {
-            const card = document.createElement("div");
-            card.className = "review-card";
-            const st = document.createElement("div");
-            st.className = "r-stars"; st.textContent = "★★★★★".slice(0, r.s || 5);
-            const tx = document.createElement("div");
-            tx.textContent = r.t;
-            const nm = document.createElement("div");
-            nm.className = "r-name"; nm.textContent = "— " + r.n;
-            card.appendChild(st); card.appendChild(tx); card.appendChild(nm);
-            rev.appendChild(card);
-          });
-        }
-        const btnReview = document.getElementById("btnReview");
-        if (btnReview) btnReview.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! ስለ ኡስማን ፀጉር ቤት አስተያየት መስጠት እፈልጋለሁ:");
-        const btnGift = document.getElementById("btnGift");
-        if (btnGift) btnGift.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! የስጦታ ካርድ መግዛት እፈልጋለሁ።");
-        const row = document.getElementById("socialRow");
-        if (row) {
-          row.replaceChildren();
-          const links = [["✈️ Telegram", "https://t.me/" + CFG.telegram]];
-          if (CFG.tiktok) links.push(["🎵 TikTok", "https://www.tiktok.com/@" + CFG.tiktok]);
-          if (CFG.instagram) links.push(["📸 Instagram", "https://www.instagram.com/" + CFG.instagram]);
-          links.forEach(function (pair) {
-            const a = document.createElement("a");
-            a.className = "social-btn"; a.href = pair[1];
-            a.target = "_blank"; a.rel = "noopener noreferrer";
-            a.textContent = pair[0];
-            row.appendChild(a);
-          });
-        }
-        renderBarberChips();
-      }
-
       renderHeader();
       renderExtras();
           renderTimes();
@@ -2008,6 +1909,7 @@
           state.adminMode = false;
           renderHeader();
           renderTimes();
+          renderGallery();
         } else {
           openPinModal();
         }
@@ -2063,10 +1965,195 @@
       el.btnCopy.addEventListener("click", copyMessage);
       el.btnReset.addEventListener("click", resetBooking);
 
+      function compressImageFile(file, cb) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 900;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const cv = document.createElement("canvas");
+            cv.width = Math.round(img.width * scale);
+            cv.height = Math.round(img.height * scale);
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            cb(cv.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function syncGallery() {
+        const base = cleanDbBase();
+        if (!base) return;
+        try {
+          const res = await fetch(base + "/gallery.json", { method: "GET" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            state.dbGallery = data.filter(function (g) { return g && (g.img || g.e); });
+            renderGallery();
+          }
+        } catch (err) {}
+      }
+
+      async function saveGalleryToDb() {
+        await dbRequest("/gallery.json", "PUT", state.dbGallery || []);
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById("galleryGrid");
+        if (!grid) return;
+        grid.replaceChildren();
+        const fromDb = !!(state.dbGallery && state.dbGallery.length);
+        const items = fromDb ? state.dbGallery : (CFG.gallery || []);
+        items.forEach(function (g, idx) {
+          const card = document.createElement("div");
+          card.className = "gallery-card";
+          if (g.img) {
+            const im = document.createElement("img");
+            im.src = g.img; im.alt = g.n || ""; im.loading = "lazy";
+            card.appendChild(im);
+          } else {
+            const em = document.createElement("div");
+            em.className = "g-emoji"; em.textContent = g.e || "\u2702\uFE0F";
+            card.appendChild(em);
+          }
+          const nm = document.createElement("div");
+          nm.className = "g-name"; nm.textContent = g.n || "";
+          card.appendChild(nm);
+          if (state.adminMode && fromDb) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "mini-btn danger";
+            del.textContent = "\u12A0\u1235\u12C8\u130D\u12F5 (Delete)";
+            del.style.marginTop = "8px";
+            del.addEventListener("click", function () {
+              state.dbGallery.splice(idx, 1);
+              saveGalleryToDb();
+              renderGallery();
+            });
+            card.appendChild(del);
+          }
+          grid.appendChild(card);
+        });
+        if (state.adminMode) {
+          const add = document.createElement("div");
+          add.className = "gallery-card";
+          const title = document.createElement("div");
+          title.className = "g-name";
+          title.textContent = "\u12A0\u12F2\u1235 \u1293\u1219\u1293 \u1328\u121D\u122D (Add sample)";
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.placeholder = "\u12E8\u1245\u1321 \u1235\u121D (Style name)";
+          nameIn.style.cssText = "width:100%;margin:10px 0 8px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit";
+          const fileIn = document.createElement("input");
+          fileIn.type = "file";
+          fileIn.accept = "image/*";
+          fileIn.style.cssText = "width:100%;margin-bottom:8px;font-family:inherit;font-size:13px";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-btn";
+          btn.textContent = "\u1328\u121D\u122D (Add)";
+          btn.addEventListener("click", function () {
+            if (!fileIn.files || !fileIn.files[0]) { alert("\u1218\u1300\u1218\u122A\u12EB \u134E\u1276 \u12ED\u121D\u1228\u1321 (Choose a photo first)"); return; }
+            compressImageFile(fileIn.files[0], function (dataUrl) {
+              if (!state.dbGallery) state.dbGallery = [];
+              state.dbGallery.push({ img: dataUrl, n: nameIn.value.trim() || "\u1293\u1219\u1293" });
+              saveGalleryToDb();
+              renderGallery();
+            });
+          });
+          add.appendChild(title); add.appendChild(nameIn); add.appendChild(fileIn); add.appendChild(btn);
+          grid.appendChild(add);
+        }
+      }
+
+      function renderBarberChips() {
+        const wrap = document.getElementById("barberChips");
+        if (!wrap) return;
+        wrap.replaceChildren();
+        const options = CFG.barbers.map(function (b) { return b.n; }).concat(["ማንም ይሁን"]);
+        options.forEach(function (label) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "barber-chip" + (state.barberChoice === label ? " selected" : "");
+      chip.textContent = label;
+      chip.addEventListener("click", function () {
+        state.barberChoice = label;
+        renderBarberChips();
+      });
+      wrap.appendChild(chip);
+        });
+      }
+
+      function renderExtras() {
+        const offer = document.getElementById("offerBanner");
+        if (offer && CFG.newClientOffer) {
+      offer.textContent = "🎉 " + CFG.newClientOffer;
+      offer.classList.remove("hidden");
+        }
+        renderGallery();
+        const prof = document.getElementById("barberProfiles");
+        if (prof) {
+      prof.replaceChildren();
+      (CFG.barbers || []).forEach(function (b) {
+        const card = document.createElement("div");
+        card.className = "barber-card";
+        const em = document.createElement("span");
+        em.className = "b-emoji"; em.textContent = b.e || "💈";
+        const tx = document.createElement("div");
+        const nm = document.createElement("div");
+        nm.className = "b-name"; nm.textContent = b.n;
+        const rl = document.createElement("div");
+        rl.className = "b-role"; rl.textContent = b.r || "";
+        tx.appendChild(nm); tx.appendChild(rl);
+        card.appendChild(em); card.appendChild(tx);
+        prof.appendChild(card);
+      });
+        }
+        const rev = document.getElementById("reviewsList");
+        if (rev) {
+      rev.replaceChildren();
+      (CFG.reviews || []).forEach(function (r) {
+        const card = document.createElement("div");
+        card.className = "review-card";
+        const st = document.createElement("div");
+        st.className = "r-stars"; st.textContent = "★★★★★".slice(0, r.s || 5);
+        const tx = document.createElement("div");
+        tx.textContent = r.t;
+        const nm = document.createElement("div");
+        nm.className = "r-name"; nm.textContent = "— " + r.n;
+        card.appendChild(st); card.appendChild(tx); card.appendChild(nm);
+        rev.appendChild(card);
+      });
+        }
+        const btnReview = document.getElementById("btnReview");
+        if (btnReview) btnReview.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! ስለ ኡስማን ፀጉር ቤት አስተያየት መስጠት እፈልጋለሁ:");
+        const btnGift = document.getElementById("btnGift");
+        if (btnGift) btnGift.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! የስጦታ ካርድ መግዛት እፈልጋለሁ።");
+        const row = document.getElementById("socialRow");
+        if (row) {
+      row.replaceChildren();
+      const links = [["✈️ Telegram", "https://t.me/" + CFG.telegram]];
+      if (CFG.tiktok) links.push(["🎵 TikTok", "https://www.tiktok.com/@" + CFG.tiktok]);
+      if (CFG.instagram) links.push(["📸 Instagram", "https://www.instagram.com/" + CFG.instagram]);
+      links.forEach(function (pair) {
+        const a = document.createElement("a");
+        a.className = "social-btn"; a.href = pair[1];
+        a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = pair[0];
+        row.appendChild(a);
+      });
+        }
+        renderBarberChips();
+      }
+
       /* =======================================================================
          INIT
          ======================================================================= */
       renderHeader();
+      renderExtras();
       loadSavedCustomer();
       loadLocalSlotsState();
       renderServices();
@@ -2074,6 +2161,7 @@
       renderTimes();
       updateBarAndProgress();
       syncFromDb();
+      syncGallery();
     })();
   </script>
 </body>
