@@ -61,7 +61,7 @@
       // ===== Extra sections (added 2026-12-09) — edit freely =====
       newClientOffer: "አዲስ ደንበኞች 10% ቅናሽ!", // Offer banner text ("" hides it)
       barbers: [
-        { n: "ኡስማን", r: "ዋና ባርበር", e: "💈" },
+        { n: "ኡስማን", r: "ዋና ባርበር", e: "💈", img: "usman.jpg" },
         // ሌላ ባርበር ለመጨመር፦ { n: "ስም", r: "ባርበር", e: "✂️" },
       ],
       gallery: [
@@ -921,6 +921,8 @@
     .why-card .w-emoji { font-size: 30px; }
     .why-card .w-title { margin-top: 6px; font-weight: 800; font-size: 14.5px; }
     .why-card .w-text { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .about-photo { width: 100%; max-height: 340px; object-fit: cover; object-position: top; border-radius: var(--radius-md); margin-bottom: 14px; display: block; }
+    .barber-card img.b-photo { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--gold-border); }
     .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 16px; box-shadow: var(--shadow); }
     .about-card p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
     .about-card p:last-child { margin-bottom: 0; }
@@ -1067,6 +1069,7 @@
       <section class="section" id="secAbout">
         <div class="section-head"><h2 class="section-title"><span>💈</span><span>ስለ ኡስማን</span></h2></div>
         <div class="about-card">
+          <img class="about-photo" src="usman.jpg" alt="ኡስማን — USMI BARBER" loading="lazy">
           <p><strong style="color:var(--text)">USMI BARBER</strong> — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
           <p>ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
           <p>ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።</p>
@@ -2146,8 +2149,14 @@
       (CFG.barbers || []).forEach(function (b) {
         const card = document.createElement("div");
         card.className = "barber-card";
-        const em = document.createElement("span");
-        em.className = "b-emoji"; em.textContent = b.e || "💈";
+        let em;
+        if (b.img) {
+          em = document.createElement("img");
+          em.className = "b-photo"; em.src = b.img; em.alt = b.n; em.loading = "lazy";
+        } else {
+          em = document.createElement("span");
+          em.className = "b-emoji"; em.textContent = b.e || "💈";
+        }
         const tx = document.createElement("div");
         const nm = document.createElement("div");
         nm.className = "b-name"; nm.textContent = b.n;
