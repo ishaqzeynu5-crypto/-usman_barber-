@@ -2070,13 +2070,12 @@
         vidReel: ["ቪዲዮ", "REEL"],
         vidAdd: ["አዲስ ቪዲዮ ጨምር", "Add New Video"],
         vidTitlePh: ["የቪዲዮ ርዕስ", "Video title"],
-        vidUrlPh: ["ወይም YouTube / TikTok ሊንክ (አማራጭ)", "Or YouTube / TikTok link (optional)"],
-        vidAlert: ["መጀመሪያ ቪዲዮ ይምረጡ ወይም ሊንክ ያስገቡ", "Choose a video file or enter a link first"],
-        vidUrlAlert: ["እባክዎ ትክክለኛ የቪዲዮ ሊንክ ያስገቡ", "Please enter a valid video URL"],
+        vidAlert: ["መጀመሪያ ቪዲዮ ይምረጡ", "Choose a video file first"],
+        vidNotVideo: ["እባክዎ የቪዲዮ ፋይል (video/*) ብቻ ይምረጡ", "Please select a video file (video/*) only"],
         vidPreparing: ["⏳ ቪዲዮ በማዘጋጀት ላይ...", "⏳ Preparing video..."],
         vidCompressing: ["⏳ መጠን በማሳነስ ላይ...", "⏳ Compressing video..."],
         vidSaving: ["⏳ በመጫን ላይ...", "⏳ Uploading..."],
-        vidTooLarge: ["ቪዲዮው ከተቀነሰ በኋላም በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ25 ሰከንድ በታች) ይምረጡ ወይም YouTube/TikTok ሊንክ ያስገቡ", "Video is still too large after compression — please choose a shorter clip (under 25s) or paste a YouTube/TikTok link"],
+        vidTooLarge: ["ቪዲዮው ከተቀነሰ በኋላም በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ25 ሰከንድ በታች) ይምረጡ", "Video is still too large after compression — please choose a shorter clip (under 25s)"],
         vidSaveFail: ["ቪዲዮውን ማስቀመጥ አልተቻለም — ኢንተርኔትዎን ወይም የቪዲዮውን መጠን ያረጋግጡ", "Could not save video — check your connection or use a shorter clip"],
         booked: ["ተይዟል", "Booked"],
         alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
@@ -3622,6 +3621,12 @@
         const MAX_RAW_BYTES = 80 * 1024 * 1024;
         const MAX_DATAURL_CHARS = 7.4 * 1024 * 1024;
 
+        const isVideoMime = Boolean(file && file.type && /^video\//i.test(file.type));
+        const isVideoExt = Boolean(file && file.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(file.name));
+        if (!isVideoMime && !isVideoExt) {
+          throw new Error("NOT_VIDEO");
+        }
+
         if (file.size > MAX_RAW_BYTES) {
           throw new Error("TOO_LARGE");
         }
@@ -3814,17 +3819,24 @@
           const titleIn = document.createElement("input");
           titleIn.type = "text";
           titleIn.placeholder = T("vidTitlePh");
-          titleIn.style.cssText = "width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+          titleIn.style.cssText = "width:100%;margin:10px 0 8px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
 
           const fileIn = document.createElement("input");
           fileIn.type = "file";
           fileIn.accept = "video/*";
-          fileIn.style.cssText = "width:100%;font-family:inherit;font-size:13px";
-
-          const urlIn = document.createElement("input");
-          urlIn.type = "url";
-          urlIn.placeholder = T("vidUrlPh");
-          urlIn.style.cssText = "width:100%;padding:8px 9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12.5px";
+          fileIn.setAttribute("accept", "video/*");
+          fileIn.style.cssText = "width:100%;margin-bottom:8px;font-family:inherit;font-size:13px";
+          fileIn.addEventListener("change", function () {
+            const f = fileIn.files && fileIn.files[0];
+            if (!f) return;
+            const okMime = Boolean(f.type && /^video\//i.test(f.type));
+            const okExt = Boolean(f.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(f.name));
+            if (!okMime && !okExt) {
+              fileIn.value = "";
+              statusEl.textContent = "";
+              alert(T("vidNotVideo"));
+            }
+          });
 
           const statusEl = document.createElement("div");
           statusEl.className = "video-upload-status";
@@ -3834,78 +3846,57 @@
           btn.className = "mini-btn";
           btn.textContent = T("galAddBtn");
           btn.addEventListener("click", async function () {
-            const hasFile = Boolean(fileIn.files && fileIn.files[0]);
-            const rawUrl = urlIn.value.trim();
-
-            if (!hasFile && !rawUrl) {
+            const file = fileIn.files && fileIn.files[0];
+            if (!file) {
               alert(T("vidAlert"));
               return;
             }
 
-            if (hasFile) {
-              btn.disabled = true;
-              fileIn.disabled = true;
-              titleIn.disabled = true;
-              urlIn.disabled = true;
-              try {
-                const prepared = await prepareUploadedVideo(fileIn.files[0], function (msg) {
-                  statusEl.textContent = msg;
-                });
-                statusEl.textContent = T("vidSaving");
-                if (!state.dbVideos) state.dbVideos = [];
-                const cleanTitle = titleIn.value.trim() || T("vidReel");
-                state.dbVideos.push({
-                  title: cleanTitle,
-                  titleEn: titleIn.value.trim() || "Haircut Video",
-                  duration: prepared.duration,
-                  thumb: prepared.thumb,
-                  url: prepared.url
-                });
-                const saved = await saveVideosToDb();
-                if (!saved) {
-                  state.dbVideos.pop();
-                  statusEl.textContent = "";
-                  alert(T("vidSaveFail"));
-                } else {
-                  renderVideos();
-                }
-              } catch (err) {
+            btn.disabled = true;
+            fileIn.disabled = true;
+            titleIn.disabled = true;
+            try {
+              const prepared = await prepareUploadedVideo(file, function (msg) {
+                statusEl.textContent = msg;
+              });
+              statusEl.textContent = T("vidSaving");
+              if (!state.dbVideos) state.dbVideos = [];
+              const cleanTitle = titleIn.value.trim() || T("vidReel");
+              state.dbVideos.push({
+                title: cleanTitle,
+                titleEn: titleIn.value.trim() || "Haircut Video",
+                duration: prepared.duration,
+                thumb: prepared.thumb,
+                url: prepared.url
+              });
+              const saved = await saveVideosToDb();
+              if (!saved) {
+                state.dbVideos.pop();
                 statusEl.textContent = "";
-                if (err && err.message === "TOO_LARGE") {
-                  alert(T("vidTooLarge"));
-                } else {
-                  alert(T("vidSaveFail"));
-                }
-              } finally {
-                btn.disabled = false;
-                fileIn.disabled = false;
-                titleIn.disabled = false;
-                urlIn.disabled = false;
+                alert(T("vidSaveFail"));
+              } else {
+                renderVideos();
               }
-              return;
+            } catch (err) {
+              statusEl.textContent = "";
+              if (err && err.message === "NOT_VIDEO") {
+                fileIn.value = "";
+                alert(T("vidNotVideo"));
+              } else if (err && err.message === "TOO_LARGE") {
+                alert(T("vidTooLarge"));
+              } else {
+                alert(T("vidSaveFail"));
+              }
+            } finally {
+              btn.disabled = false;
+              fileIn.disabled = false;
+              titleIn.disabled = false;
             }
-
-            const parsed = parseVideoSource(rawUrl);
-            if (parsed.type === "none") {
-              alert(T("vidUrlAlert"));
-              return;
-            }
-            if (!state.dbVideos) state.dbVideos = [];
-            state.dbVideos.push({
-              title: titleIn.value.trim() || T("vidReel"),
-              titleEn: titleIn.value.trim() || "Haircut Video",
-              duration: "",
-              thumb: parsed.thumb || "",
-              url: rawUrl
-            });
-            await saveVideosToDb();
-            renderVideos();
           });
 
           add.appendChild(title);
           add.appendChild(titleIn);
           add.appendChild(fileIn);
-          add.appendChild(urlIn);
           add.appendChild(statusEl);
           add.appendChild(btn);
           list.appendChild(add);
