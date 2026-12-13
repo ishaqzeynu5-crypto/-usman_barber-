@@ -3379,14 +3379,14 @@
       }
 
       async function syncVideos() {
-        const base = cleanDbBase();
-        if (!base) return;
+        if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) return;
         try {
-          const res = await fetch(base + "/videos.json", { method: "GET" });
+          const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+          const res = await fetch(WORKER_URL + sep + "action=videos", { method: "GET" });
           if (!res.ok) return;
           const data = await res.json();
-          if (Array.isArray(data)) {
-            state.dbVideos = data.filter(function (v) { return v && (v.url || v.title); });
+          if (data && data.ok && Array.isArray(data.videos)) {
+            state.dbVideos = data.videos.filter(function (v) { return v && (v.url || v.file_id || v.title); });
             renderVideos();
           }
         } catch (err) {}
@@ -3619,7 +3619,6 @@
       async function prepareUploadedVideo(file, onStatus) {
         const SKIP_COMPRESS_BYTES = 350 * 1024;
         const MAX_RAW_BYTES = 80 * 1024 * 1024;
-        const MAX_DATAURL_CHARS = 7.4 * 1024 * 1024;
 
         const isVideoMime = Boolean(file && file.type && /^video\//i.test(file.type));
         const isVideoExt = Boolean(file && file.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(file.name));
@@ -3635,6 +3634,7 @@
         const meta = await extractVideoPoster(file);
 
         let finalBlob = file;
+        let outName = file.name || "video.mp4";
         let sizeNote = formatMb(file.size);
 
         if (file.size > SKIP_COMPRESS_BYTES) {
@@ -3645,30 +3645,60 @@
             });
             if (compressed && compressed.size > 0 && compressed.size < file.size) {
               finalBlob = compressed;
+              const ext = (compressed.type && compressed.type.indexOf("webm") !== -1) ? ".webm" : ".mp4";
+              outName = (file.name || "video").replace(/\.[^.]+$/, "") + ext;
               sizeNote = formatMb(file.size) + " → " + formatMb(compressed.size);
             }
           } catch (compErr) {
-            // Fall back to original file if already within Firebase size budget
             finalBlob = file;
           }
         }
 
         if (onStatus) onStatus(T("vidSaving") + " (" + sizeNote + ")");
-        const dataUrl = await readBlobAsDataUrl(finalBlob);
-
-        if (!dataUrl || dataUrl.length > MAX_DATAURL_CHARS) {
-          throw new Error("TOO_LARGE");
-        }
-
         return {
-          url: dataUrl,
+          blob: finalBlob,
+          fileName: outName,
           thumb: meta.thumb || "",
           duration: meta.duration || ""
         };
       }
 
-      async function saveVideosToDb() {
-        return await dbRequest("/videos.json", "PUT", state.dbVideos || []);
+      async function uploadVideoToTelegram(prepared, titleText) {
+        if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
+          return null;
+        }
+        const fd = new FormData();
+        fd.append("video", prepared.blob, prepared.fileName || "video.mp4");
+        fd.append("title", titleText || "Haircut Video");
+        fd.append("duration", prepared.duration || "");
+        fd.append("thumb", prepared.thumb || "");
+
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          body: fd
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.ok || !data.video) {
+          return null;
+        }
+        if (Array.isArray(data.videos)) {
+          state.dbVideos = data.videos;
+        }
+        return data.video;
+      }
+
+      async function deleteVideoFromTelegram(idx) {
+        if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) return;
+        try {
+          const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+          const res = await fetch(WORKER_URL + sep + "action=videos&index=" + encodeURIComponent(String(idx)), {
+            method: "DELETE"
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (res.ok && data && Array.isArray(data.videos)) {
+            state.dbVideos = data.videos;
+          }
+        } catch (_) {}
       }
 
       function renderVideos() {
@@ -3688,10 +3718,10 @@
           const stage = document.createElement("div");
           stage.className = "video-stage";
 
-          if (isPlaying && parsed.type === "video") {
+          if (isPlaying && (parsed.type === "video" || /^tg:\/\//i.test(String(v.url || "")))) {
             const vid = document.createElement("video");
             vid.className = "video-embed";
-            vid.src = parsed.src;
+            vid.src = /^tg:\/\//i.test(String(v.url || "")) ? (WORKER_URL + (WORKER_URL.indexOf("?") === -1 ? "?" : "&") + "action=stream&file_id=" + encodeURIComponent(v.file_id || "")) : parsed.src;
             vid.controls = true;
             vid.playsInline = true;
             vid.autoplay = true;
@@ -3795,10 +3825,10 @@
             del.className = "mini-btn danger";
             del.textContent = T("galDel");
             del.style.marginTop = "4px";
-            del.addEventListener("click", function () {
+            del.addEventListener("click", async function () {
               state.dbVideos.splice(idx, 1);
               if (state.playingVideoIndex === idx) state.playingVideoIndex = -1;
-              saveVideosToDb();
+              await deleteVideoFromTelegram(idx);
               renderVideos();
             });
             cap.appendChild(del);
@@ -3860,18 +3890,9 @@
                 statusEl.textContent = msg;
               });
               statusEl.textContent = T("vidSaving");
-              if (!state.dbVideos) state.dbVideos = [];
               const cleanTitle = titleIn.value.trim() || T("vidReel");
-              state.dbVideos.push({
-                title: cleanTitle,
-                titleEn: titleIn.value.trim() || "Haircut Video",
-                duration: prepared.duration,
-                thumb: prepared.thumb,
-                url: prepared.url
-              });
-              const saved = await saveVideosToDb();
-              if (!saved) {
-                state.dbVideos.pop();
+              const uploaded = await uploadVideoToTelegram(prepared, cleanTitle);
+              if (!uploaded) {
                 statusEl.textContent = "";
                 alert(T("vidSaveFail"));
               } else {
