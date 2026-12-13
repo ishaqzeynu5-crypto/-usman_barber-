@@ -75,6 +75,13 @@
         { e: "👦", n: "የልጆች ቁረጣ", ne: "Kids Cut" },
         // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም", ne: "Style Name" },
       ],
+      videos: [
+        { title: "ዘመናዊ ፌድ ቁረጣ", titleEn: "Modern Fade Cut", duration: "0:30", thumb: "", url: "" },
+        { title: "የፂም ዲዛይን እና ቅርጽ", titleEn: "Beard Styling & Lineup", duration: "0:25", thumb: "", url: "" },
+        { title: "የሱቅ ልምድ — USMI BARBER", titleEn: "Inside USMI BARBER", duration: "0:20", thumb: "", url: "" },
+        // ቪዲዮ ለመጨመር url ላይ የYouTube, TikTok ወይም MP4 ሊንክ ያስገቡ፦
+        // { title: "የሥራ ቪዲዮ", titleEn: "Haircut Reel", duration: "0:45", url: "https://youtube.com/shorts/..." },
+      ],
       tiktok: "",    // TikTok username without @ (empty = hidden)
       instagram: "", // Instagram username without @ (empty = hidden)
 
@@ -84,6 +91,11 @@
         { i: "💈", n: "ፀጉር እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
         { i: "🧴", n: "ሻምፖ", ne: "Shampoo", p: 0, d: 20 },
         { i: "♨️", n: "እስቲም", ne: "Steam", p: 0, d: 30 },
+      ],
+      extras: [
+        { n: "ቀለም", ne: "Hair Color" },
+        { n: "ስቲም", ne: "Steam" },
+        { n: "ጺም", ne: "Beard" },
       ],
     };
   </script>
@@ -625,6 +637,76 @@
       color: var(--gold-1);
     }
 
+    .extras-wrap {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .extras-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-1);
+      margin-bottom: 9px;
+    }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .extra-btn {
+      min-height: 46px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .extra-btn:active {
+      transform: scale(0.97);
+    }
+
+    .extra-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(232, 194, 108, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .extra-btn.selected {
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(207, 160, 59, 0.25);
+    }
+
+    .extra-btn.selected .extra-box {
+      background: var(--on-gold);
+      border-color: var(--on-gold);
+      color: var(--gold-1);
+    }
+
     /* =========================================================================
        STEP 2: DATE CHIPS
        ========================================================================= */
@@ -977,6 +1059,148 @@
       font-weight: 800;
       font-size: 14px;
       color: var(--text);
+    }
+
+    .videos-row {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+    }
+
+    .videos-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .video-card {
+      flex: 0 0 212px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: flex-basis 0.25s ease, border-color 0.2s ease;
+    }
+
+    .video-card.playing {
+      flex: 0 0 100%;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(232, 194, 108, 0.24), transparent 62%),
+        linear-gradient(180deg, #1b1711 0%, #0b0907 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-thumb-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.82;
+    }
+
+    .video-pill-top {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      right: 9px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .video-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(8, 7, 6, 0.8);
+      border: 1px solid rgba(232, 194, 108, 0.36);
+      color: var(--gold-1);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .video-play-circle {
+      position: relative;
+      z-index: 2;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      padding-left: 3px;
+      box-shadow: var(--shadow-gold);
+      transition: transform 0.16s ease;
+    }
+
+    .video-card:active .video-play-circle {
+      transform: scale(0.93);
+    }
+
+    .video-embed {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .video-caption {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .video-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .video-hint-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-1);
+    }
+
+    .video-admin-card {
+      flex: 0 0 236px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--gold-border);
+      background: var(--surface);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
     }
 
     .barber-card {
@@ -1509,6 +1733,10 @@
           </h2>
         </div>
         <div class="services-grid" id="servicesList"></div>
+        <div class="extras-wrap" id="extrasWrap">
+          <div class="extras-label" data-t="extrasLabel">ተጨማሪ አገልግሎት (አማራጭ)</div>
+          <div class="extras-grid" id="extrasList"></div>
+        </div>
       </section>
 
       <!-- Step 2: Date -->
@@ -1575,6 +1803,11 @@
       <section class="section" id="secGallery">
         <div class="section-head"><h2 class="section-title"><span>🖼️</span><span data-t="secGallery">የቅጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
         <div class="info-grid" id="galleryGrid"></div>
+      </section>
+
+      <section class="section" id="secVideos">
+        <div class="section-head"><h2 class="section-title"><span>🎬</span><span data-t="secVideos">የቪዲዮ ናሙናዎች — የሥራችን ቪዲዮ</span></h2></div>
+        <div class="videos-row" id="videosList"></div>
       </section>
 
       <section class="section" id="secBarbers">
@@ -1689,6 +1922,7 @@
 
       const state = {
         serviceIndex: CFG.services.length > 0 ? 0 : -1,
+        selectedExtras: [],
         selectedDate: null, // { iso, label, weekLabel, day, month, monthName, ethYear, isToday }
         selectedSlot: null, // minutes from midnight
         name: "",
@@ -1697,6 +1931,8 @@
         barberChoiceLabel: "ማንም ይሁን",
         submittedMessage: "",
         dbGallery: null,
+        dbVideos: null,
+        playingVideoIndex: -1,
         adminMode: false,
         bookedMap: {},      // { "YYYY-MM-DD": [600, 630, ...] }
         offMap: {}          // { "YYYY-MM-DD": [720, ...] }
@@ -1712,6 +1948,7 @@
         badge: ["ቀጠሮ መያዣ", "Appointment Booking"],
         heroBook: ["✂️ ቀጠሮ ያዙ", "✂️ Book Now"],
         step1: ["አገልግሎት ይምረጡ", "Choose a Service"],
+        extrasLabel: ["ተጨማሪ አገልግሎት (አማራጭ)", "Add-on Services (Optional)"],
         step2: ["ቀን ይምረጡ", "Choose a Date"],
         step3: ["ሰዓት ይምረጡ", "Choose a Time"],
         step4: ["ስም እና ስልክ", "Name & Phone"],
@@ -1727,6 +1964,7 @@
         btnNew: ["አዲስ ቀጠሮ", "New Appointment"],
         secWhy: ["ለምን እኛን ይመርጣሉ?", "Why Choose Us?"],
         secGallery: ["የቅጥ ስብስብ — የሥራ ናሙናዎች", "Haircut Collection — Our Work"],
+        secVideos: ["የቪዲዮ ናሙናዎች — የሥራችን ቪዲዮ", "Video Showcase — Cuts in Action"],
         secBarbers: ["ባርበሮቻችን", "Our Barbers"],
         secAbout: ["ስለ ኡስማን", "About Usman"],
         secContact: ["ያግኙን", "Contact Us"],
@@ -1785,6 +2023,7 @@
         errPhone: ["ትክክለኛ ስልክ ቁጥር ያስገቡ (ቢያንስ 9 አሃዝ)", "Enter a valid phone number (at least 9 digits)"],
         errPin: ["የተሳሳተ PIN ነው", "Incorrect PIN"],
         tService: ["አገልግሎት", "Service"],
+        tExtras: ["ተጨማሪ", "Add-ons"],
         tBarber: ["ባርበር", "Barber"],
         tDate: ["ቀን", "Date"],
         tTime: ["ሰዓት", "Time"],
@@ -1799,6 +2038,13 @@
         galDel: ["አስወግድ", "Delete"],
         galAlert: ["መጀመሪያ ፎቶ ይምረጡ", "Choose a photo first"],
         galSample: ["ናሙና", "Sample"],
+        vidPlay: ["ቪዲዮ ይመልከቱ", "Watch Video"],
+        vidBookStyle: ["✂️ ይህን ቅጥ ይያዙ", "✂️ Book This Style"],
+        vidReel: ["ቪዲዮ", "REEL"],
+        vidAdd: ["አዲስ ቪዲዮ ጨምር", "Add New Video"],
+        vidTitlePh: ["የቪዲዮ ርዕስ", "Video title"],
+        vidUrlPh: ["YouTube / TikTok / MP4 ሊንክ", "YouTube / TikTok / MP4 URL"],
+        vidUrlAlert: ["እባክዎ ትክክለኛ የቪዲዮ ሊንክ ያስገቡ", "Please enter a valid video URL"],
         booked: ["ተይዟል", "Booked"],
         alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
         alertSent: ["✅ ቀጠሮዎ ወዲያውኑ ለኡስማን በ Telegram (@Usmanbarberbot) ተልኳል!", "✅ Booking alert sent to Usman on Telegram (@Usmanbarberbot)!"],
@@ -1829,6 +2075,7 @@
         if (lt) lt.textContent = lang === "en" ? "አማርኛ" : "EN";
         renderHeader();
         renderServices();
+        renderServiceExtras();
         renderDates();
         renderTimes();
         renderExtras();
@@ -1852,6 +2099,8 @@
         successView: document.getElementById("successView"),
         bottomBar: document.getElementById("bottomBar"),
         servicesList: document.getElementById("servicesList"),
+        extrasWrap: document.getElementById("extrasWrap"),
+        extrasList: document.getElementById("extrasList"),
         datesList: document.getElementById("datesList"),
         timePanel: document.getElementById("timePanel"),
         secTime: document.getElementById("secTime"),
@@ -2321,11 +2570,66 @@
               state.selectedSlot = null;
             }
             renderServices();
+            renderServiceExtras();
             renderTimes();
             updateBarAndProgress();
           });
 
           el.servicesList.appendChild(btn);
+        });
+        renderServiceExtras();
+      }
+
+      function extraName(ext) {
+        return lang === "en" ? (ext.ne || ext.n) : ext.n;
+      }
+
+      function getSelectedExtras() {
+        return (CFG.extras || []).filter(function (_, idx) {
+          return state.selectedExtras.includes(idx);
+        });
+      }
+
+      function renderServiceExtras() {
+        if (!el.extrasList || !el.extrasWrap) return;
+        if (state.serviceIndex < 0 || !CFG.extras || CFG.extras.length === 0) {
+          el.extrasWrap.classList.add("hidden");
+          return;
+        }
+        el.extrasWrap.classList.remove("hidden");
+        el.extrasList.replaceChildren();
+        CFG.extras.forEach(function (ext, idx) {
+          const isChecked = state.selectedExtras.includes(idx);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "extra-btn" + (isChecked ? " selected" : "");
+          btn.setAttribute("role", "checkbox");
+          btn.setAttribute("aria-checked", isChecked ? "true" : "false");
+
+          const box = document.createElement("span");
+          box.className = "extra-box";
+          box.setAttribute("aria-hidden", "true");
+          box.textContent = isChecked ? "✓" : "";
+
+          const label = document.createElement("span");
+          label.textContent = extraName(ext);
+
+          btn.appendChild(box);
+          btn.appendChild(label);
+
+          btn.addEventListener("click", function () {
+            const pos = state.selectedExtras.indexOf(idx);
+            if (pos === -1) {
+              state.selectedExtras.push(idx);
+              state.selectedExtras.sort(function (a, b) { return a - b; });
+            } else {
+              state.selectedExtras.splice(pos, 1);
+            }
+            renderServiceExtras();
+            updateBarAndProgress();
+          });
+
+          el.extrasList.appendChild(btn);
         });
       }
 
@@ -2506,7 +2810,9 @@
 
       function updateBarAndProgress() {
         const svc = CFG.services[state.serviceIndex];
-        el.barService.textContent = svc ? (svc.i + " " + svcName(svc) + (svc.p > 0 ? " · " + formatPrice(svc.p) : (svc.d ? " · " + svc.d + " " + T("min") : ""))) : "";
+        const chosenExtras = getSelectedExtras();
+        const extrasSuffix = chosenExtras.length > 0 ? " + " + chosenExtras.map(extraName).join(", ") : "";
+        el.barService.textContent = svc ? (svc.i + " " + svcName(svc) + extrasSuffix + (svc.p > 0 ? " · " + formatPrice(svc.p) : (svc.d ? " · " + svc.d + " " + T("min") : ""))) : "";
 
         const datePart = state.selectedDate ? dateLabel(state.selectedDate) : T("noDate");
         const timePart = state.selectedSlot !== null ? slotText(state.selectedSlot) : T("noTime");
@@ -2533,15 +2839,22 @@
       function buildBarberMessage(svc, dateObj, slotMinutes, name, phone) {
         const ethTime = getEthTimeParts(slotMinutes).ethStr;
         const westTime = formatWesternTime(slotMinutes);
-        return [
+        const chosenExtras = getSelectedExtras();
+        const lines = [
           "ሰላም! አዲስ የፀጉር ቤት ቀጠሮ",
-          "አገልግሎት: " + svc.n + priceSuffix(svc) + (svc.d ? " (" + svc.d + " ደቂቃ)" : ""),
+          "አገልግሎት: " + svc.n + priceSuffix(svc) + (svc.d ? " (" + svc.d + " ደቂቃ)" : "")
+        ];
+        if (chosenExtras.length > 0) {
+          lines.push("ተጨማሪ: " + chosenExtras.map(function (e) { return e.n + " (" + e.ne + ")"; }).join(", "));
+        }
+        lines.push(
           "ባርበር: " + state.barberChoice,
           "ቀን: " + dateObj.label + " " + dateObj.ethYear + " ዓ.ም",
           "ሰዓት: " + ethTime + " (" + westTime + ")",
           "ስም: " + name.trim(),
           "ስልክ: " + phone.trim()
-        ].join("\n");
+        );
+        return lines.join("\n");
       }
 
       function showSuccess() {
@@ -2559,15 +2872,21 @@
         saveCustomer();
         markSlotBooked(selectedDateIso, selectedSlotMin, svc);
 
+        const chosenExtras = getSelectedExtras();
         el.ticketBox.replaceChildren();
         const rows = [
-          [T("tService"), svc.i + " " + svcName(svc)],
+          [T("tService"), svc.i + " " + svcName(svc)]
+        ];
+        if (chosenExtras.length > 0) {
+          rows.push([T("tExtras"), chosenExtras.map(extraName).join(", ")]);
+        }
+        rows.push(
           [T("tBarber"), state.barberChoiceLabel || selectedBarber],
           [T("tDate"), dateLabel(state.selectedDate)],
           [T("tTime"), ethTime],
           [T("tName"), cleanName],
           [T("tPhone"), cleanPhone]
-        ];
+        );
 
         rows.forEach(function (pair) {
           const row = document.createElement("div");
@@ -2600,10 +2919,17 @@
         el.successView.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
 
+        const baseServiceStr = svc.n + (svc.ne ? " / " + svc.ne : "") + (svc.d ? " (" + svc.d + " min)" : "");
+        const extrasAmStr = chosenExtras.map(function (e) { return e.n; }).join(", ");
+        const servicePayloadStr = chosenExtras.length > 0
+          ? (baseServiceStr + " + " + extrasAmStr).slice(0, 80)
+          : baseServiceStr;
+
         notifyWorker({
           name: cleanName,
           phone: cleanPhone,
-          service: svc.n + (svc.ne ? " / " + svc.ne : "") + (svc.d ? " (" + svc.d + " min)" : ""),
+          service: servicePayloadStr,
+          extras: chosenExtras.map(function (e) { return e.n + " (" + e.ne + ")"; }),
           date: selectedDateIso,
           time: formatWesternTime(selectedSlotMin) + " (" + getEthTimeParts(selectedSlotMin).ethStr + ")",
           barber: selectedBarber
@@ -2682,6 +3008,7 @@
 
       function resetBooking() {
         state.serviceIndex = CFG.services.length > 0 ? 0 : -1;
+        state.selectedExtras = [];
         state.selectedDate = null;
         state.selectedSlot = null;
         state.submittedMessage = "";
@@ -2815,6 +3142,8 @@
           renderHeader();
           renderTimes();
           renderGallery();
+        renderVideos();
+          renderVideos();
         } else {
           openPinModal();
         }
@@ -2981,6 +3310,221 @@
         }
       }
 
+      function parseVideoSource(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!u) return { type: "none", src: "", thumb: "" };
+        if (/^(javascript|vbscript|data:text|data:image)/i.test(u)) {
+          return { type: "none", src: "", thumb: "" };
+        }
+        // YouTube watch, youtu.be, shorts, embed
+        const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/);
+        if (ytMatch && ytMatch[1]) {
+          const id = ytMatch[1];
+          return {
+            type: "iframe",
+            src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0&playsinline=1",
+            thumb: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg"
+          };
+        }
+        // TikTok video ID
+        const ttMatch = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/);
+        if (ttMatch && ttMatch[1]) {
+          return {
+            type: "iframe",
+            src: "https://www.tiktok.com/embed/v2/" + encodeURIComponent(ttMatch[1]),
+            thumb: ""
+          };
+        }
+        // Direct HTML5 video file
+        if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(u) || /^data:video\//i.test(u)) {
+          return { type: "video", src: u, thumb: "" };
+        }
+        // Safe http(s) link fallback
+        if (/^https?:\/\//i.test(u)) {
+          return { type: "link", src: u, thumb: "" };
+        }
+        return { type: "none", src: "", thumb: "" };
+      }
+
+      async function syncVideos() {
+        const base = cleanDbBase();
+        if (!base) return;
+        try {
+          const res = await fetch(base + "/videos.json", { method: "GET" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            state.dbVideos = data.filter(function (v) { return v && (v.url || v.title); });
+            renderVideos();
+          }
+        } catch (err) {}
+      }
+
+      async function saveVideosToDb() {
+        await dbRequest("/videos.json", "PUT", state.dbVideos || []);
+      }
+
+      function renderVideos() {
+        const list = document.getElementById("videosList");
+        if (!list) return;
+        list.replaceChildren();
+        const fromDb = !!(state.dbVideos && state.dbVideos.length);
+        const items = fromDb ? state.dbVideos : (CFG.videos || []);
+
+        items.forEach(function (v, idx) {
+          const parsed = parseVideoSource(v.url);
+          const isPlaying = state.playingVideoIndex === idx && (parsed.type === "iframe" || parsed.type === "video");
+
+          const card = document.createElement("div");
+          card.className = "video-card" + (isPlaying ? " playing" : "");
+
+          const stage = document.createElement("div");
+          stage.className = "video-stage";
+
+          if (isPlaying && parsed.type === "video") {
+            const vid = document.createElement("video");
+            vid.className = "video-embed";
+            vid.src = parsed.src;
+            vid.controls = true;
+            vid.playsInline = true;
+            vid.autoplay = true;
+            if (v.thumb) vid.poster = v.thumb;
+            stage.appendChild(vid);
+          } else if (isPlaying && parsed.type === "iframe") {
+            const ifr = document.createElement("iframe");
+            ifr.className = "video-embed";
+            ifr.src = parsed.src;
+            ifr.title = lang === "en" ? (v.titleEn || v.title || "Video") : (v.title || "ቪዲዮ");
+            ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            ifr.allowFullscreen = true;
+            stage.appendChild(ifr);
+          } else {
+            const thumbSrc = v.thumb || parsed.thumb;
+            if (thumbSrc) {
+              const img = document.createElement("img");
+              img.className = "video-thumb-img";
+              img.src = thumbSrc;
+              img.alt = v.title || "";
+              img.loading = "lazy";
+              stage.appendChild(img);
+            }
+
+            const topPills = document.createElement("div");
+            topPills.className = "video-pill-top";
+
+            const badge = document.createElement("span");
+            badge.className = "video-tag";
+            badge.textContent = "💈 " + T("vidReel");
+            topPills.appendChild(badge);
+
+            if (v.duration) {
+              const dur = document.createElement("span");
+              dur.className = "video-tag";
+              dur.textContent = v.duration;
+              topPills.appendChild(dur);
+            }
+            stage.appendChild(topPills);
+
+            const playBtn = document.createElement("div");
+            playBtn.className = "video-play-circle";
+            playBtn.setAttribute("aria-hidden", "true");
+            playBtn.textContent = "▶";
+            stage.appendChild(playBtn);
+
+            stage.addEventListener("click", function () {
+              if (parsed.type === "video" || parsed.type === "iframe") {
+                state.playingVideoIndex = idx;
+                renderVideos();
+              } else if (parsed.type === "link") {
+                window.open(parsed.src, "_blank", "noopener,noreferrer");
+              } else if (el.secService) {
+                el.secService.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            });
+          }
+
+          card.appendChild(stage);
+
+          const cap = document.createElement("div");
+          cap.className = "video-caption";
+
+          const ttl = document.createElement("div");
+          ttl.className = "video-title";
+          ttl.textContent = lang === "en" ? (v.titleEn || v.title || "") : (v.title || "");
+          cap.appendChild(ttl);
+
+          const hint = document.createElement("div");
+          hint.className = "video-hint-text";
+          hint.textContent = parsed.type !== "none" ? T("vidPlay") : T("vidBookStyle");
+          cap.appendChild(hint);
+
+          if (state.adminMode && fromDb) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "mini-btn danger";
+            del.textContent = T("galDel");
+            del.style.marginTop = "4px";
+            del.addEventListener("click", function () {
+              state.dbVideos.splice(idx, 1);
+              if (state.playingVideoIndex === idx) state.playingVideoIndex = -1;
+              saveVideosToDb();
+              renderVideos();
+            });
+            cap.appendChild(del);
+          }
+
+          card.appendChild(cap);
+          list.appendChild(card);
+        });
+
+        if (state.adminMode) {
+          const add = document.createElement("div");
+          add.className = "video-admin-card";
+
+          const title = document.createElement("div");
+          title.className = "g-name";
+          title.textContent = "🎬 " + T("vidAdd");
+
+          const titleIn = document.createElement("input");
+          titleIn.type = "text";
+          titleIn.placeholder = T("vidTitlePh");
+          titleIn.style.cssText = "width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+
+          const urlIn = document.createElement("input");
+          urlIn.type = "url";
+          urlIn.placeholder = T("vidUrlPh");
+          urlIn.style.cssText = "width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-btn";
+          btn.textContent = T("galAddBtn");
+          btn.addEventListener("click", function () {
+            const parsed = parseVideoSource(urlIn.value);
+            if (parsed.type === "none") {
+              alert(T("vidUrlAlert"));
+              return;
+            }
+            if (!state.dbVideos) state.dbVideos = [];
+            state.dbVideos.push({
+              title: titleIn.value.trim() || T("vidReel"),
+              titleEn: titleIn.value.trim() || "Haircut Video",
+              duration: "",
+              thumb: parsed.thumb || "",
+              url: urlIn.value.trim()
+            });
+            saveVideosToDb();
+            renderVideos();
+          });
+
+          add.appendChild(title);
+          add.appendChild(titleIn);
+          add.appendChild(urlIn);
+          add.appendChild(btn);
+          list.appendChild(add);
+        }
+      }
+
       function renderBarberChips() {
         const wrap = document.getElementById("barberChips");
         if (!wrap) return;
@@ -3098,6 +3642,7 @@
       updateBarAndProgress();
       syncFromDb();
       syncGallery();
+      syncVideos();
       if (lang === "en") applyLang();
     })();
   </script>
