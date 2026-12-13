@@ -2074,9 +2074,9 @@
         vidAlert: ["መጀመሪያ ቪዲዮ ይምረጡ ወይም ሊንክ ያስገቡ", "Choose a video file or enter a link first"],
         vidUrlAlert: ["እባክዎ ትክክለኛ የቪዲዮ ሊንክ ያስገቡ", "Please enter a valid video URL"],
         vidPreparing: ["⏳ ቪዲዮ በማዘጋጀት ላይ...", "⏳ Preparing video..."],
-        vidCompressing: ["⏳ ቪዲዮ በማሳነስ ላይ...", "⏳ Compressing video..."],
+        vidCompressing: ["⏳ መጠን በማሳነስ ላይ...", "⏳ Compressing video..."],
         vidSaving: ["⏳ በመጫን ላይ...", "⏳ Uploading..."],
-        vidTooLarge: ["ቪዲዮው በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ15–20 ሰከንድ በታች) ይምረጡ ወይም YouTube/TikTok ሊንክ ያስገቡ", "Video is too large — please choose a shorter clip (under 15–20s) or paste a YouTube/TikTok link"],
+        vidTooLarge: ["ቪዲዮው ከተቀነሰ በኋላም በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ25 ሰከንድ በታች) ይምረጡ ወይም YouTube/TikTok ሊንክ ያስገቡ", "Video is still too large after compression — please choose a shorter clip (under 25s) or paste a YouTube/TikTok link"],
         vidSaveFail: ["ቪዲዮውን ማስቀመጥ አልተቻለም — ኢንተርኔትዎን ወይም የቪዲዮውን መጠን ያረጋግጡ", "Could not save video — check your connection or use a shorter clip"],
         booked: ["ተይዟል", "Booked"],
         alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
@@ -3470,13 +3470,18 @@
         });
       }
 
-      function transcodeVideoToDataUrl(file, meta) {
+      function formatMb(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function compressVideoBlob(file, meta, onProgress) {
         return new Promise(function (resolve, reject) {
           if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
             reject(new Error("Compression unsupported"));
             return;
           }
           const mimeCandidates = [
+            "video/webm;codecs=vp9,opus",
             "video/webm;codecs=vp8,opus",
             "video/webm;codecs=vp8",
             "video/webm",
@@ -3503,14 +3508,19 @@
           vid.src = objUrl;
 
           vid.onloadedmetadata = function () {
-            const vw = vid.videoWidth || meta.width || 420;
-            const vh = vid.videoHeight || meta.height || 720;
-            const maxW = 420;
-            const scale = Math.min(1, maxW / vw);
+            const vw = vid.videoWidth || meta.width || 480;
+            const vh = vid.videoHeight || meta.height || 854;
+            const maxDim = 480;
+            const scale = Math.min(1, maxDim / Math.max(vw, vh));
             const cv = document.createElement("canvas");
             cv.width = Math.max(2, Math.round(vw * scale) & ~1);
             cv.height = Math.max(2, Math.round(vh * scale) & ~1);
             const ctx = cv.getContext("2d");
+
+            const maxClipSec = 35;
+            const totalTargetSec = (vid.duration && isFinite(vid.duration) && vid.duration > 0)
+              ? Math.min(vid.duration, maxClipSec)
+              : maxClipSec;
 
             const canvasStream = cv.captureStream(24);
             try {
@@ -3522,11 +3532,19 @@
 
             let recorder;
             try {
-              recorder = new MediaRecorder(canvasStream, { mimeType: chosenMime, videoBitsPerSecond: 800000 });
+              recorder = new MediaRecorder(canvasStream, {
+                mimeType: chosenMime,
+                videoBitsPerSecond: 500000,
+                audioBitsPerSecond: 64000
+              });
             } catch (e) {
-              URL.revokeObjectURL(objUrl);
-              reject(e);
-              return;
+              try {
+                recorder = new MediaRecorder(canvasStream, { mimeType: chosenMime });
+              } catch (e2) {
+                URL.revokeObjectURL(objUrl);
+                reject(e2);
+                return;
+              }
             }
 
             const chunks = [];
@@ -3550,16 +3568,24 @@
             recorder.onstop = function () {
               try { URL.revokeObjectURL(objUrl); } catch (e) {}
               const outBlob = new Blob(chunks, { type: chosenMime });
-              readBlobAsDataUrl(outBlob).then(resolve).catch(reject);
+              if (!outBlob || outBlob.size === 0) {
+                reject(new Error("Empty compressed output"));
+                return;
+              }
+              resolve(outBlob);
             };
 
             function drawLoop() {
               if (stopped) return;
-              if (vid.paused || vid.ended || vid.currentTime >= 24) {
+              if (vid.paused || vid.ended || vid.currentTime >= maxClipSec) {
                 stopRecording();
                 return;
               }
               ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+              if (onProgress && totalTargetSec > 0) {
+                const pct = Math.min(99, Math.max(1, Math.round((vid.currentTime / totalTargetSec) * 100)));
+                onProgress(pct);
+              }
               rafId = requestAnimationFrame(drawLoop);
             }
 
@@ -3569,12 +3595,18 @@
               reject(new Error("Video playback error during compression"));
             };
 
-            recorder.start(250);
-            vid.play().then(function () {
+            function beginCapture() {
+              recorder.start(250);
               drawLoop();
-            }).catch(function (err) {
-              stopRecording();
-              reject(err);
+            }
+
+            vid.play().then(beginCapture).catch(function () {
+              // Mobile Safari / Chrome fallback when unmuted autoplay is blocked after async metadata read
+              vid.muted = true;
+              vid.play().then(beginCapture).catch(function (err2) {
+                stopRecording();
+                reject(err2);
+              });
             });
           };
 
@@ -3586,9 +3618,9 @@
       }
 
       async function prepareUploadedVideo(file, onStatus) {
-        const MAX_DIRECT_BYTES = 4.5 * 1024 * 1024;
-        const MAX_RAW_BYTES = 60 * 1024 * 1024;
-        const MAX_DATAURL_CHARS = 7.6 * 1024 * 1024;
+        const SKIP_COMPRESS_BYTES = 350 * 1024;
+        const MAX_RAW_BYTES = 80 * 1024 * 1024;
+        const MAX_DATAURL_CHARS = 7.4 * 1024 * 1024;
 
         if (file.size > MAX_RAW_BYTES) {
           throw new Error("TOO_LARGE");
@@ -3597,21 +3629,27 @@
         if (onStatus) onStatus(T("vidPreparing"));
         const meta = await extractVideoPoster(file);
 
-        let dataUrl = "";
-        if (file.size <= MAX_DIRECT_BYTES) {
-          dataUrl = await readBlobAsDataUrl(file);
-        } else {
-          if (onStatus) onStatus(T("vidCompressing"));
+        let finalBlob = file;
+        let sizeNote = formatMb(file.size);
+
+        if (file.size > SKIP_COMPRESS_BYTES) {
+          if (onStatus) onStatus(T("vidCompressing") + " (" + formatMb(file.size) + ")");
           try {
-            dataUrl = await transcodeVideoToDataUrl(file, meta);
-          } catch (compErr) {
-            if (file.size <= 5.4 * 1024 * 1024) {
-              dataUrl = await readBlobAsDataUrl(file);
-            } else {
-              throw new Error("TOO_LARGE");
+            const compressed = await compressVideoBlob(file, meta, function (pct) {
+              if (onStatus) onStatus(T("vidCompressing") + " " + pct + "%");
+            });
+            if (compressed && compressed.size > 0 && compressed.size < file.size) {
+              finalBlob = compressed;
+              sizeNote = formatMb(file.size) + " → " + formatMb(compressed.size);
             }
+          } catch (compErr) {
+            // Fall back to original file if already within Firebase size budget
+            finalBlob = file;
           }
         }
+
+        if (onStatus) onStatus(T("vidSaving") + " (" + sizeNote + ")");
+        const dataUrl = await readBlobAsDataUrl(finalBlob);
 
         if (!dataUrl || dataUrl.length > MAX_DATAURL_CHARS) {
           throw new Error("TOO_LARGE");
@@ -3910,6 +3948,7 @@
           }
         }
         renderGallery();
+        renderVideos();
         const prof = document.getElementById("barberProfiles");
         if (prof) {
           prof.replaceChildren();
