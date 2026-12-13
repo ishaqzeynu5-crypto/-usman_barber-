@@ -1190,6 +1190,25 @@
       color: var(--gold-1);
     }
 
+    .video-close-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      z-index: 4;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-border);
+      background: rgba(8, 7, 6, 0.85);
+      color: var(--gold-1);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
     .video-admin-card {
       flex: 0 0 236px;
       scroll-snap-align: start;
@@ -1201,6 +1220,14 @@
       flex-direction: column;
       justify-content: center;
       gap: 8px;
+      text-align: center;
+    }
+
+    .video-upload-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-1);
+      min-height: 16px;
     }
 
     .barber-card {
@@ -2043,8 +2070,14 @@
         vidReel: ["ቪዲዮ", "REEL"],
         vidAdd: ["አዲስ ቪዲዮ ጨምር", "Add New Video"],
         vidTitlePh: ["የቪዲዮ ርዕስ", "Video title"],
-        vidUrlPh: ["YouTube / TikTok / MP4 ሊንክ", "YouTube / TikTok / MP4 URL"],
+        vidUrlPh: ["ወይም YouTube / TikTok ሊንክ (አማራጭ)", "Or YouTube / TikTok link (optional)"],
+        vidAlert: ["መጀመሪያ ቪዲዮ ይምረጡ ወይም ሊንክ ያስገቡ", "Choose a video file or enter a link first"],
         vidUrlAlert: ["እባክዎ ትክክለኛ የቪዲዮ ሊንክ ያስገቡ", "Please enter a valid video URL"],
+        vidPreparing: ["⏳ ቪዲዮ በማዘጋጀት ላይ...", "⏳ Preparing video..."],
+        vidCompressing: ["⏳ ቪዲዮ በማሳነስ ላይ...", "⏳ Compressing video..."],
+        vidSaving: ["⏳ በመጫን ላይ...", "⏳ Uploading..."],
+        vidTooLarge: ["ቪዲዮው በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ15–20 ሰከንድ በታች) ይምረጡ ወይም YouTube/TikTok ሊንክ ያስገቡ", "Video is too large — please choose a shorter clip (under 15–20s) or paste a YouTube/TikTok link"],
+        vidSaveFail: ["ቪዲዮውን ማስቀመጥ አልተቻለም — ኢንተርኔትዎን ወይም የቪዲዮውን መጠን ያረጋግጡ", "Could not save video — check your connection or use a shorter clip"],
         booked: ["ተይዟል", "Booked"],
         alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
         alertSent: ["✅ ቀጠሮዎ ወዲያውኑ ለኡስማን በ Telegram (@Usmanbarberbot) ተልኳል!", "✅ Booking alert sent to Usman on Telegram (@Usmanbarberbot)!"],
@@ -2409,16 +2442,17 @@
 
       async function dbRequest(path, method, body) {
         const base = cleanDbBase();
-        if (!base) return;
+        if (!base) return false;
         try {
           const opts = { method: method };
           if (body !== undefined) {
             opts.headers = { "Content-Type": "application/json" };
             opts.body = JSON.stringify(body);
           }
-          await fetch(base + path, opts);
+          const res = await fetch(base + path, opts);
+          return Boolean(res && res.ok);
         } catch (err) {
-          // Graceful fallback
+          return false;
         }
       }
 
@@ -3142,7 +3176,6 @@
           renderHeader();
           renderTimes();
           renderGallery();
-        renderVideos();
           renderVideos();
         } else {
           openPinModal();
@@ -3360,8 +3393,239 @@
         } catch (err) {}
       }
 
+      function formatVideoDuration(sec) {
+        if (!sec || !isFinite(sec) || sec <= 0) return "";
+        const total = Math.round(sec);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return mins + ":" + pad2(secs);
+      }
+
+      function readBlobAsDataUrl(blob) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("Read failed")); };
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function extractVideoPoster(file) {
+        return new Promise(function (resolve) {
+          const objUrl = URL.createObjectURL(file);
+          const vid = document.createElement("video");
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          let settled = false;
+
+          function finish(thumb, durationStr, width, height) {
+            if (settled) return;
+            settled = true;
+            try { URL.revokeObjectURL(objUrl); } catch (e) {}
+            resolve({ thumb: thumb || "", duration: durationStr || "", width: width || 0, height: height || 0 });
+          }
+
+          const fallbackTimer = setTimeout(function () {
+            finish("", formatVideoDuration(vid.duration), vid.videoWidth, vid.videoHeight);
+          }, 5000);
+
+          vid.onloadedmetadata = function () {
+            const durStr = formatVideoDuration(vid.duration);
+            const targetSeek = (vid.duration && isFinite(vid.duration) && vid.duration > 0.3)
+              ? Math.min(0.4, vid.duration * 0.15)
+              : 0.05;
+            try {
+              vid.currentTime = targetSeek;
+            } catch (e) {
+              clearTimeout(fallbackTimer);
+              finish("", durStr, vid.videoWidth, vid.videoHeight);
+            }
+          };
+
+          vid.onseeked = function () {
+            clearTimeout(fallbackTimer);
+            try {
+              const vw = vid.videoWidth || 480;
+              const vh = vid.videoHeight || 720;
+              const maxDim = 480;
+              const scale = Math.min(1, maxDim / Math.max(vw, vh));
+              const cv = document.createElement("canvas");
+              cv.width = Math.max(1, Math.round(vw * scale));
+              cv.height = Math.max(1, Math.round(vh * scale));
+              cv.getContext("2d").drawImage(vid, 0, 0, cv.width, cv.height);
+              const poster = cv.toDataURL("image/jpeg", 0.78);
+              finish(poster, formatVideoDuration(vid.duration), vw, vh);
+            } catch (e) {
+              finish("", formatVideoDuration(vid.duration), vid.videoWidth, vid.videoHeight);
+            }
+          };
+
+          vid.onerror = function () {
+            clearTimeout(fallbackTimer);
+            finish("", "", 0, 0);
+          };
+
+          vid.src = objUrl;
+        });
+      }
+
+      function transcodeVideoToDataUrl(file, meta) {
+        return new Promise(function (resolve, reject) {
+          if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+            reject(new Error("Compression unsupported"));
+            return;
+          }
+          const mimeCandidates = [
+            "video/webm;codecs=vp8,opus",
+            "video/webm;codecs=vp8",
+            "video/webm",
+            "video/mp4"
+          ];
+          let chosenMime = "";
+          for (let i = 0; i < mimeCandidates.length; i++) {
+            if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(mimeCandidates[i])) {
+              chosenMime = mimeCandidates[i];
+              break;
+            }
+          }
+          if (!chosenMime) {
+            reject(new Error("No supported recorder mime"));
+            return;
+          }
+
+          const objUrl = URL.createObjectURL(file);
+          const vid = document.createElement("video");
+          vid.playsInline = true;
+          vid.muted = false;
+          vid.volume = 0.001;
+          vid.preload = "auto";
+          vid.src = objUrl;
+
+          vid.onloadedmetadata = function () {
+            const vw = vid.videoWidth || meta.width || 420;
+            const vh = vid.videoHeight || meta.height || 720;
+            const maxW = 420;
+            const scale = Math.min(1, maxW / vw);
+            const cv = document.createElement("canvas");
+            cv.width = Math.max(2, Math.round(vw * scale) & ~1);
+            cv.height = Math.max(2, Math.round(vh * scale) & ~1);
+            const ctx = cv.getContext("2d");
+
+            const canvasStream = cv.captureStream(24);
+            try {
+              const vStream = vid.captureStream ? vid.captureStream() : (vid.mozCaptureStream ? vid.mozCaptureStream() : null);
+              if (vStream) {
+                vStream.getAudioTracks().forEach(function (t) { canvasStream.addTrack(t); });
+              }
+            } catch (e) {}
+
+            let recorder;
+            try {
+              recorder = new MediaRecorder(canvasStream, { mimeType: chosenMime, videoBitsPerSecond: 800000 });
+            } catch (e) {
+              URL.revokeObjectURL(objUrl);
+              reject(e);
+              return;
+            }
+
+            const chunks = [];
+            let stopped = false;
+            let rafId = null;
+
+            function stopRecording() {
+              if (stopped) return;
+              stopped = true;
+              if (rafId) cancelAnimationFrame(rafId);
+              try { vid.pause(); } catch (e) {}
+              if (recorder.state !== "inactive") {
+                try { recorder.stop(); } catch (e) {}
+              }
+            }
+
+            recorder.ondataavailable = function (ev) {
+              if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+            };
+
+            recorder.onstop = function () {
+              try { URL.revokeObjectURL(objUrl); } catch (e) {}
+              const outBlob = new Blob(chunks, { type: chosenMime });
+              readBlobAsDataUrl(outBlob).then(resolve).catch(reject);
+            };
+
+            function drawLoop() {
+              if (stopped) return;
+              if (vid.paused || vid.ended || vid.currentTime >= 24) {
+                stopRecording();
+                return;
+              }
+              ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+              rafId = requestAnimationFrame(drawLoop);
+            }
+
+            vid.onended = stopRecording;
+            vid.onerror = function () {
+              stopRecording();
+              reject(new Error("Video playback error during compression"));
+            };
+
+            recorder.start(250);
+            vid.play().then(function () {
+              drawLoop();
+            }).catch(function (err) {
+              stopRecording();
+              reject(err);
+            });
+          };
+
+          vid.onerror = function () {
+            try { URL.revokeObjectURL(objUrl); } catch (e) {}
+            reject(new Error("Video load error"));
+          };
+        });
+      }
+
+      async function prepareUploadedVideo(file, onStatus) {
+        const MAX_DIRECT_BYTES = 4.5 * 1024 * 1024;
+        const MAX_RAW_BYTES = 60 * 1024 * 1024;
+        const MAX_DATAURL_CHARS = 7.6 * 1024 * 1024;
+
+        if (file.size > MAX_RAW_BYTES) {
+          throw new Error("TOO_LARGE");
+        }
+
+        if (onStatus) onStatus(T("vidPreparing"));
+        const meta = await extractVideoPoster(file);
+
+        let dataUrl = "";
+        if (file.size <= MAX_DIRECT_BYTES) {
+          dataUrl = await readBlobAsDataUrl(file);
+        } else {
+          if (onStatus) onStatus(T("vidCompressing"));
+          try {
+            dataUrl = await transcodeVideoToDataUrl(file, meta);
+          } catch (compErr) {
+            if (file.size <= 5.4 * 1024 * 1024) {
+              dataUrl = await readBlobAsDataUrl(file);
+            } else {
+              throw new Error("TOO_LARGE");
+            }
+          }
+        }
+
+        if (!dataUrl || dataUrl.length > MAX_DATAURL_CHARS) {
+          throw new Error("TOO_LARGE");
+        }
+
+        return {
+          url: dataUrl,
+          thumb: meta.thumb || "",
+          duration: meta.duration || ""
+        };
+      }
+
       async function saveVideosToDb() {
-        await dbRequest("/videos.json", "PUT", state.dbVideos || []);
+        return await dbRequest("/videos.json", "PUT", state.dbVideos || []);
       }
 
       function renderVideos() {
@@ -3390,6 +3654,18 @@
             vid.autoplay = true;
             if (v.thumb) vid.poster = v.thumb;
             stage.appendChild(vid);
+
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "video-close-btn";
+            closeBtn.setAttribute("aria-label", "Close video");
+            closeBtn.textContent = "✕";
+            closeBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              state.playingVideoIndex = -1;
+              renderVideos();
+            });
+            stage.appendChild(closeBtn);
           } else if (isPlaying && parsed.type === "iframe") {
             const ifr = document.createElement("iframe");
             ifr.className = "video-embed";
@@ -3398,6 +3674,18 @@
             ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
             ifr.allowFullscreen = true;
             stage.appendChild(ifr);
+
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "video-close-btn";
+            closeBtn.setAttribute("aria-label", "Close video");
+            closeBtn.textContent = "✕";
+            closeBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              state.playingVideoIndex = -1;
+              renderVideos();
+            });
+            stage.appendChild(closeBtn);
           } else {
             const thumbSrc = v.thumb || parsed.thumb;
             if (thumbSrc) {
@@ -3483,24 +3771,83 @@
 
           const title = document.createElement("div");
           title.className = "g-name";
-          title.textContent = "🎬 " + T("vidAdd");
+          title.textContent = T("vidAdd");
 
           const titleIn = document.createElement("input");
           titleIn.type = "text";
           titleIn.placeholder = T("vidTitlePh");
-          titleIn.style.cssText = "width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+          titleIn.style.cssText = "width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+
+          const fileIn = document.createElement("input");
+          fileIn.type = "file";
+          fileIn.accept = "video/*";
+          fileIn.style.cssText = "width:100%;font-family:inherit;font-size:13px";
 
           const urlIn = document.createElement("input");
           urlIn.type = "url";
           urlIn.placeholder = T("vidUrlPh");
-          urlIn.style.cssText = "width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
+          urlIn.style.cssText = "width:100%;padding:8px 9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12.5px";
+
+          const statusEl = document.createElement("div");
+          statusEl.className = "video-upload-status";
 
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "mini-btn";
           btn.textContent = T("galAddBtn");
-          btn.addEventListener("click", function () {
-            const parsed = parseVideoSource(urlIn.value);
+          btn.addEventListener("click", async function () {
+            const hasFile = Boolean(fileIn.files && fileIn.files[0]);
+            const rawUrl = urlIn.value.trim();
+
+            if (!hasFile && !rawUrl) {
+              alert(T("vidAlert"));
+              return;
+            }
+
+            if (hasFile) {
+              btn.disabled = true;
+              fileIn.disabled = true;
+              titleIn.disabled = true;
+              urlIn.disabled = true;
+              try {
+                const prepared = await prepareUploadedVideo(fileIn.files[0], function (msg) {
+                  statusEl.textContent = msg;
+                });
+                statusEl.textContent = T("vidSaving");
+                if (!state.dbVideos) state.dbVideos = [];
+                const cleanTitle = titleIn.value.trim() || T("vidReel");
+                state.dbVideos.push({
+                  title: cleanTitle,
+                  titleEn: titleIn.value.trim() || "Haircut Video",
+                  duration: prepared.duration,
+                  thumb: prepared.thumb,
+                  url: prepared.url
+                });
+                const saved = await saveVideosToDb();
+                if (!saved) {
+                  state.dbVideos.pop();
+                  statusEl.textContent = "";
+                  alert(T("vidSaveFail"));
+                } else {
+                  renderVideos();
+                }
+              } catch (err) {
+                statusEl.textContent = "";
+                if (err && err.message === "TOO_LARGE") {
+                  alert(T("vidTooLarge"));
+                } else {
+                  alert(T("vidSaveFail"));
+                }
+              } finally {
+                btn.disabled = false;
+                fileIn.disabled = false;
+                titleIn.disabled = false;
+                urlIn.disabled = false;
+              }
+              return;
+            }
+
+            const parsed = parseVideoSource(rawUrl);
             if (parsed.type === "none") {
               alert(T("vidUrlAlert"));
               return;
@@ -3511,15 +3858,17 @@
               titleEn: titleIn.value.trim() || "Haircut Video",
               duration: "",
               thumb: parsed.thumb || "",
-              url: urlIn.value.trim()
+              url: rawUrl
             });
-            saveVideosToDb();
+            await saveVideosToDb();
             renderVideos();
           });
 
           add.appendChild(title);
           add.appendChild(titleIn);
+          add.appendChild(fileIn);
           add.appendChild(urlIn);
+          add.appendChild(statusEl);
           add.appendChild(btn);
           list.appendChild(add);
         }
