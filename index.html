@@ -34,6 +34,8 @@
        SHOP CONFIGURATION (CFG)
        Edit the values below to update shop details, hours, or services.
        ========================================================================= */
+    const WORKER_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+
     const CFG = {
       shop: "USMI BARBER",
       shopAm: "ኡስማን የወንዶች ፀጉር ቤት", // Amharic subtitle under the name
@@ -50,8 +52,8 @@
       days: 7,           // Number of days ahead to show
 
       // Barber OFF mode & optional FREE Firebase Realtime Database sync
-      adminPin: "", // Optional plain PIN override; leave "" to use the hashed PIN below (default: 3379)
-      adminPinHash: "3673b82b483a327f94177bd439d428e955f80250c1a4120e9d9b9aab2b996fe2",
+      adminPin: "", // Optional plain PIN override; leave "" to use the hashed PIN below (PIN: 1995)
+      adminPinHash: "e78f27ab3ef177a9926e6b90e572b9853ce6cf4d87512836e9ae85807ec9d7fe",
       dbUrl: "https://usman-barber-default-rtdb.firebaseio.com", // Connected to your free Firebase Realtime Database
 
       // አድራሻ እና የGoogle Maps ካርታ ሊንክ
@@ -76,8 +78,7 @@
       tiktok: "",    // TikTok username without @ (empty = hidden)
       instagram: "", // Instagram username without @ (empty = hidden)
 
-      // አገልግሎቶችን ለመጨመር፣ ለማጥፋት ወይም ዋጋ (p) በብር ለማስገባት ከታች ያለውን ዝርዝር ይቀይሩ፦
-      // - ዋጋ 0 ከሆነ የቆይታ ጊዜ (ደቂቃ) ብቻ ይታያል፤ ለምሳሌ 300 ብር ለማድረግ p: 300 ይጻፉ
+      // አገልግሎቶችን ለመጨመር ወይም ለማጥፋት ከታች ያለውን ዝርዝር ይቀይሩ (የቆይታ ጊዜ በደቂቃ)፦
       services: [
         { i: "✂️", n: "ፀጉር", ne: "Haircut", p: 0, d: 45 },
         { i: "💈", n: "ፀጉር እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
@@ -1626,6 +1627,7 @@
         <h2 class="success-title" data-t="successTitle">ቀጠሮዎ ዝግጁ ነው</h2>
 
         <div class="ticket" id="ticketBox"></div>
+        <p class="success-note" id="workerAlertStatus" style="margin-bottom:12px;"></p>
 
         <div class="action-stack">
           <a id="btnTelegram" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer" data-t="btnSendTg">በ Telegram ላክ</a>
@@ -1797,7 +1799,10 @@
         galDel: ["አስወግድ", "Delete"],
         galAlert: ["መጀመሪያ ፎቶ ይምረጡ", "Choose a photo first"],
         galSample: ["ናሙና", "Sample"],
-        booked: ["ተይዟል", "Booked"]
+        booked: ["ተይዟል", "Booked"],
+        alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
+        alertSent: ["✅ ቀጠሮዎ ወዲያውኑ ለኡስማን በ Telegram (@Usmanbarberbot) ተልኳል!", "✅ Booking alert sent to Usman on Telegram (@Usmanbarberbot)!"],
+        alertFallback: ["⚠️ ቀጥታ ማሳወቂያው አልተላከም — ከታች ያለውን 'በ Telegram ላክ' ተጭነው ለ @Usmihamza20 ይላኩ።", "⚠️ Automatic alert failed — tap 'Send via Telegram' below to message @Usmihamza20."]
       };
       function T(k) { const v = STR[k]; return v ? v[lang === "en" ? 1 : 0] : k; }
       function svcName(svc) { return lang === "en" ? (svc.ne || svc.n) : svc.n; }
@@ -1914,11 +1919,11 @@
         return h12 + ":" + pad2(m) + " " + ampm;
       }
 
-      function formatPrice(p) {
-        return p > 0 ? p + " " + T("birr") : "";
+      function formatPrice() {
+        return "";
       }
-      function priceSuffix(svc) {
-        return svc.p > 0 ? " (" + formatPrice(svc.p) + ")" : "";
+      function priceSuffix() {
+        return "";
       }
 
       function toIsoDate(d) {
@@ -2130,7 +2135,10 @@
             Object.keys(data).forEach(function (dateIso) {
               const dayObj = data[dateIso] || {};
               if (dayObj.booked && typeof dayObj.booked === "object") {
-                newBooked[dateIso] = Object.keys(dayObj.booked).map(Number).filter(function (n) { return !isNaN(n); });
+                newBooked[dateIso] = Object.keys(dayObj.booked)
+                  .filter(function (k) { return Boolean(dayObj.booked[k]); })
+                  .map(Number)
+                  .filter(function (n) { return !isNaN(n); });
               }
               if (dayObj.off && typeof dayObj.off === "object") {
                 newOff[dateIso] = Object.keys(dayObj.off).map(Number).filter(function (n) { return !isNaN(n); });
@@ -2165,23 +2173,15 @@
         }
       }
 
-      function markSlotBooked(dateIso, slotMinutes, svc, name, phone) {
+      function markSlotBooked(dateIso, slotMinutes, svc) {
         if (!state.bookedMap[dateIso]) state.bookedMap[dateIso] = [];
         const slotsNeeded = getServiceSlotsCount(svc);
-        const svcLabel = typeof svc === "string" ? svc : svc.n;
-        const duration = svc && svc.d ? svc.d : CFG.slot;
         for (let k = 0; k < slotsNeeded; k++) {
           const m = slotMinutes + k * CFG.slot;
           if (!state.bookedMap[dateIso].includes(m)) {
             state.bookedMap[dateIso].push(m);
           }
-          dbRequest("/slots/" + encodeURIComponent(dateIso) + "/booked/" + m + ".json", "PUT", {
-            service: svcLabel,
-            name: name,
-            phone: phone,
-            duration: duration,
-            continued: k > 0
-          });
+          dbRequest("/slots/" + encodeURIComponent(dateIso) + "/booked/" + m + ".json", "PUT", true);
         }
         saveLocalSlotsState();
       }
@@ -2550,17 +2550,23 @@
         const msg = buildBarberMessage(svc, state.selectedDate, state.selectedSlot, state.name, state.phone);
         state.submittedMessage = msg;
 
+        const cleanName = state.name.trim();
+        const cleanPhone = state.phone.trim();
+        const selectedDateIso = state.selectedDate.iso;
+        const selectedSlotMin = state.selectedSlot;
+        const selectedBarber = state.barberChoice;
+
         saveCustomer();
-        markSlotBooked(state.selectedDate.iso, state.selectedSlot, svc, state.name.trim(), state.phone.trim());
+        markSlotBooked(selectedDateIso, selectedSlotMin, svc);
 
         el.ticketBox.replaceChildren();
         const rows = [
-          [T("tService"), svc.i + " " + svcName(svc) + priceSuffix(svc)],
-          [T("tBarber"), state.barberChoiceLabel || state.barberChoice],
+          [T("tService"), svc.i + " " + svcName(svc)],
+          [T("tBarber"), state.barberChoiceLabel || selectedBarber],
           [T("tDate"), dateLabel(state.selectedDate)],
           [T("tTime"), ethTime],
-          [T("tName"), state.name.trim()],
-          [T("tPhone"), state.phone.trim()]
+          [T("tName"), cleanName],
+          [T("tPhone"), cleanPhone]
         ];
 
         rows.forEach(function (pair) {
@@ -2580,7 +2586,9 @@
           el.ticketBox.appendChild(row);
         });
 
-        el.btnTelegram.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent(msg);
+        const fallbackTgUrl = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent(msg);
+        el.btnTelegram.href = fallbackTgUrl;
+        el.btnTelegram.className = "btn-primary";
         el.btnCall.href = "tel:" + CFG.phone.replace(/\s+/g, "");
 
         el.copyFeedback.textContent = "";
@@ -2591,6 +2599,52 @@
         el.bottomBar.classList.add("hidden");
         el.successView.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        notifyWorker({
+          name: cleanName,
+          phone: cleanPhone,
+          service: svc.n + (svc.ne ? " / " + svc.ne : "") + (svc.d ? " (" + svc.d + " min)" : ""),
+          date: selectedDateIso,
+          time: formatWesternTime(selectedSlotMin) + " (" + getEthTimeParts(selectedSlotMin).ethStr + ")",
+          barber: selectedBarber
+        });
+      }
+
+      async function notifyWorker(payload) {
+        const statusEl = document.getElementById("workerAlertStatus");
+        if (statusEl) {
+          statusEl.style.color = "var(--muted)";
+          statusEl.textContent = T("alertSending");
+        }
+        try {
+          if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
+            throw new Error("WORKER_URL not configured");
+          }
+          const controller = new AbortController();
+          const timer = setTimeout(function () { controller.abort(); }, 8000);
+          const res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Worker alert failed");
+          }
+          if (statusEl) {
+            statusEl.style.color = "var(--ok)";
+            statusEl.textContent = T("alertSent");
+          }
+          el.btnTelegram.className = "btn-secondary";
+        } catch (err) {
+          if (statusEl) {
+            statusEl.style.color = "var(--gold-1)";
+            statusEl.textContent = T("alertFallback");
+          }
+          el.btnTelegram.className = "btn-primary";
+        }
       }
 
       async function copyMessage() {
