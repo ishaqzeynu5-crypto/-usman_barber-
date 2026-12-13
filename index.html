@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0e0c">
+  <meta name="theme-color" content="#080706">
   <title>USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ</title>
   <meta name="description" content="ኡስማን የወንዶች ፀጉር ቤት — የፀጉር ቁረጣ እና የጺም አገልግሎት በኦንላይን ቀጠሮ። ቀን እና ሰዓት ይምረጡ፣ በ Telegram ይላኩ። Usman Men's Barber — book your haircut online.">
-  <meta name="keywords" content="ኡስማን, ፀጉር ቤት, barber, haircut, ቀጠሮ, Ethiopia, Addis Ababa">
+  <meta name="keywords" content="ኡስማን, ፀጉር ቤት, barber, haircut, ቀጠሮ, Ethiopia, Addis Ababa, Lomi Meda">
   <link rel="canonical" href="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
   <meta property="og:title" content="USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ">
   <meta property="og:description" content="የፀጉር ቁረጣ እና የጺም አገልግሎት — ቀን እና ሰዓት በኦንላይን ይያዙ።">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.webp">
   <meta property="og:image" content="https://ishaqzeynu5-crypto.github.io/-usman_barber-/logo.webp">
   <script type="application/ld+json">
@@ -49,34 +50,34 @@
       days: 7,           // Number of days ahead to show
 
       // Barber OFF mode & optional FREE Firebase Realtime Database sync
-      adminPin: "3379",  // 4-digit PIN to unlock the Barber OFF buttons (changed from the default by Muse on 2026-12-09 — keep this private)
+      adminPin: "", // Optional plain PIN override; leave "" to use the hashed PIN below (default: 3379)
+      adminPinHash: "3673b82b483a327f94177bd439d428e955f80250c1a4120e9d9b9aab2b996fe2",
       dbUrl: "https://usman-barber-default-rtdb.firebaseio.com", // Connected to your free Firebase Realtime Database
 
-      // አገልግሎቶችን ለመጨመር፣ ለማጥፋት ወይም ዋጋ ለመቀየር ከታች ያለውን ዝርዝር ይቀይሩ፦
-      // - አዲስ ለመጨመር፦ አንድ መስመር ይቅዱና አዶ (i)፣ ስም (n) እና ዋጋ (p) ይጻፉ
-      // - ዋጋ 0 ከሆነ ምንም ዋጋ አይታይም (የቆይታ ጊዜ ብቻ)
-      // - ለማጥፋት፦ መስመሩን ያጥፉ ወይም መጀመሪያው ላይ // ያስገቡ
-      address: "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ", // Shop address shown under the shop name
+      // አድራሻ እና የGoogle Maps ካርታ ሊንክ
+      address: "ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ",
+      addressEn: "Lomi Meda, below Dashen Bank",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lomi+Meda+Addis+Ababa", // ትክክለኛ የGoogle Maps ሊንክ እዚህ ይተኩ
 
-      // ===== Extra sections (added 2026-12-09) — edit freely =====
-      newClientOffer: "አዲስ ደንበኞች 10% ቅናሽ!", // Offer banner text ("" hides it)
+      // ===== ተጨማሪ ክፍሎች — በነጻነት ያስተካክሉ =====
+      newClientOffer: "አዲስ ደንበኞች 10% ቅናሽ!", // ባዶ "" ከሆነ ይደበቃል
+      newClientOfferEn: "New clients: 10% off!",
       barbers: [
         { n: "ኡስማን", ne: "Usman", r: "ዋና ባርበር", re: "Master Barber", e: "💈" },
-        // ሌላ ባርበር ለመጨመር፦ { n: "ስም", r: "ባርበር", e: "✂️" },
+        // ሌላ ባርበር ለመጨመር፦ { n: "ስም", ne: "Name", r: "ባርበር", re: "Barber", e: "✂️" },
       ],
       gallery: [
         { e: "💇‍♂️", n: "ፌድ (Fade)", ne: "Fade" },
         { e: "✂️", n: "ክላሲክ ቁረጣ", ne: "Classic Cut" },
         { e: "🪒", n: "የፂም ዲዛይን", ne: "Beard Design" },
         { e: "👦", n: "የልጆች ቁረጣ", ne: "Kids Cut" },
-        // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም" },
-      ],
-      reviews: [
-        // እውነተኛ የደንበኛ አስተያየት፦ { n: "የደንበኛ ስም", t: "አስተያየቱ", s: 5 },
+        // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም", ne: "Style Name" },
       ],
       tiktok: "",    // TikTok username without @ (empty = hidden)
       instagram: "", // Instagram username without @ (empty = hidden)
 
+      // አገልግሎቶችን ለመጨመር፣ ለማጥፋት ወይም ዋጋ (p) በብር ለማስገባት ከታች ያለውን ዝርዝር ይቀይሩ፦
+      // - ዋጋ 0 ከሆነ የቆይታ ጊዜ (ደቂቃ) ብቻ ይታያል፤ ለምሳሌ 300 ብር ለማድረግ p: 300 ይጻፉ
       services: [
         { i: "✂️", n: "ፀጉር", ne: "Haircut", p: 0, d: 45 },
         { i: "💈", n: "ፀጉር እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
@@ -88,49 +89,39 @@
 
   <style>
     /* =========================================================================
-       THEME VARIABLES (Light & Dark Mode)
+       LUXURY BLACK + GOLD DESIGN TOKENS
        ========================================================================= */
     :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --surface-2: #efebe2;
-      --text: #161410;
-      --muted: #6c6559;
-      --border: rgba(22, 20, 16, 0.1);
-      --shadow: 0 8px 24px rgba(18, 15, 10, 0.07);
-      --gold-1: #e5bf65;
-      --gold-2: #b9892b;
-      --gold-grad: linear-gradient(135deg, #e7c268 0%, #c6922c 55%, #a8761c 100%);
-      --gold-soft: rgba(198, 146, 44, 0.14);
-      --gold-border: rgba(198, 146, 44, 0.55);
-      --on-gold: #15110a;
-      --hero-bg: radial-gradient(circle at 80% 0%, rgba(229, 191, 101, 0.28), transparent 55%),
-                 linear-gradient(160deg, #1b1812 0%, #0d0c09 100%);
-      --bar-bg: rgba(255, 255, 255, 0.86);
-      --danger: #c63d3d;
-      --danger-soft: rgba(198, 61, 61, 0.13);
-      --ok: #1f8a4c;
+      --bg: #080706;
+      --surface: #12100d;
+      --surface-2: #1a1712;
+      --surface-3: #221e17;
+      --text: #f7f3ea;
+      --muted: #a99f8d;
+      --border: rgba(226, 188, 102, 0.14);
+      --border-strong: rgba(226, 188, 102, 0.34);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      --shadow-gold: 0 10px 26px rgba(207, 160, 59, 0.28);
+      --gold-1: #f4d88c;
+      --gold-2: #d4a43f;
+      --gold-3: #9e701a;
+      --gold-grad: linear-gradient(135deg, #f5da8f 0%, #d5a540 52%, #a6761d 100%);
+      --gold-soft: rgba(212, 164, 63, 0.13);
+      --gold-border: rgba(232, 194, 108, 0.48);
+      --on-gold: #120e07;
+      --hero-bg: radial-gradient(circle at 50% -10%, rgba(232, 194, 108, 0.24), transparent 58%),
+                 radial-gradient(circle at 95% 85%, rgba(166, 118, 29, 0.14), transparent 50%),
+                 linear-gradient(170deg, #17140f 0%, #0b0a08 65%, #070605 100%);
+      --bar-bg: rgba(12, 10, 8, 0.9);
+      --danger: #f06e6e;
+      --danger-soft: rgba(240, 110, 110, 0.15);
+      --ok: #42c97a;
+      --radius-xl: 28px;
       --radius-lg: 22px;
       --radius-md: 16px;
-      --font: system-ui, -apple-system, "Noto Sans Ethiopic", "Abyssinica SIL", sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0c0b09;
-        --surface: #171511;
-        --surface-2: #221f18;
-        --text: #f5f1e8;
-        --muted: #a69d8c;
-        --border: rgba(255, 245, 220, 0.1);
-        --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-        --gold-soft: rgba(229, 191, 101, 0.15);
-        --gold-border: rgba(229, 191, 101, 0.6);
-        --bar-bg: rgba(20, 18, 14, 0.86);
-        --danger: #f06a6a;
-        --danger-soft: rgba(240, 106, 106, 0.16);
-        --ok: #3cc273;
-      }
+      --radius-sm: 12px;
+      --font: "Noto Sans Ethiopic", system-ui, -apple-system, "Abyssinica SIL", sans-serif;
+      --font-display: "Cinzel", "Times New Roman", Georgia, serif;
     }
 
     /* =========================================================================
@@ -144,90 +135,115 @@
     html {
       scroll-behavior: smooth;
       overflow-x: hidden;
+      background: var(--bg);
+      color-scheme: dark;
     }
 
     body {
       margin: 0;
       padding: 0;
       font-family: var(--font);
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse 90% 420px at 50% 0%, rgba(212, 164, 63, 0.08), transparent 70%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
       overflow-x: hidden;
       min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 14px calc(116px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(122px + env(safe-area-inset-bottom));
     }
 
     /* =========================================================================
-       HERO HEADER & PROGRESS BAR
+       HERO HEADER & PRIMARY CTA
        ========================================================================= */
     .hero {
       position: relative;
       background: var(--hero-bg);
-      color: #f8f4ea;
-      border-radius: 26px;
-      padding: 20px 18px 18px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(229, 191, 101, 0.25);
+      color: var(--text);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 218, 143, 0.18);
+      border: 1px solid var(--border-strong);
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
+      text-align: center;
     }
 
-    .hero::after {
+    .hero::before {
       content: "";
       position: absolute;
-      inset: -40% -20% auto auto;
-      width: 180px;
-      height: 180px;
-      background: radial-gradient(circle, rgba(229, 191, 101, 0.22), transparent 70%);
+      inset: 7px;
+      border-radius: 21px;
+      border: 1px solid rgba(232, 194, 108, 0.09);
       pointer-events: none;
     }
 
     .hero-top {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .hero-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      gap: 7px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(229, 191, 101, 0.14);
-      border: 1px solid rgba(229, 191, 101, 0.35);
-      color: #f2d588;
+      background: rgba(212, 164, 63, 0.12);
+      border: 1px solid rgba(232, 194, 108, 0.34);
+      color: var(--gold-1);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
 
     .hero-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #e5bf65;
-      box-shadow: 0 0 8px #e5bf65;
+      background: var(--gold-1);
+      box-shadow: 0 0 10px var(--gold-2);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
     }
 
     .admin-toggle {
-      min-height: 32px;
-      padding: 4px 10px;
+      min-height: 33px;
+      padding: 4px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(232, 194, 108, 0.24);
+      background: rgba(255, 255, 255, 0.05);
       color: #e9dfc8;
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .admin-toggle:active {
+      transform: scale(0.95);
     }
 
     .admin-toggle.active {
@@ -236,30 +252,194 @@
       border-color: transparent;
     }
 
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
+    .hero-crest {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      margin: 2px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-crest::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 194, 108, 0.32), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-logo {
+      position: relative;
+      display: block;
+      width: 104px;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      background: #14120e;
+    }
+
+    .hero-crest-fallback {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-border);
+      background: radial-gradient(circle at 30% 25%, #262016, #0f0d0a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    #shopName {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(25px, 6.5vw, 31px);
       font-weight: 800;
-      letter-spacing: -0.01em;
-      color: #ffffff;
+      letter-spacing: 3.5px;
+      line-height: 1.15;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .shop-name-am {
+      margin: 5px 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f6f1e6;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 12px;
+      max-width: 210px;
+      color: var(--gold-2);
+      font-size: 10px;
+    }
+
+    .hero-divider::before,
+    .hero-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 194, 108, 0.45), transparent);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
     .hero-hours {
-      margin: 0 0 16px;
+      margin: 0;
       font-size: 13.5px;
-      color: #d6cebe;
+      font-weight: 600;
+      color: #dfd6c5;
+    }
+
+    .hero-address {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cfc5b2;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .map-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(232, 194, 108, 0.36);
+      color: var(--gold-1);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.14s ease;
+    }
+
+    .map-pill:active {
+      transform: scale(0.97);
+    }
+
+    .offer-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(212, 164, 63, 0.18);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-1);
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .hero-cta {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 54px;
+      padding: 13px 20px;
+      margin-bottom: 16px;
+      border-radius: 17px;
+      border: none;
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(207, 160, 59, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .hero-cta:active {
+      transform: scale(0.98);
     }
 
     .progress {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 7px;
     }
 
     .progress-seg {
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
       position: relative;
     }
@@ -271,7 +451,7 @@
       background: var(--gold-grad);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.28s ease;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .progress-seg.done::after {
@@ -282,7 +462,7 @@
        SECTIONS & CARDS
        ========================================================================= */
     .section {
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       scroll-margin-top: 14px;
     }
 
@@ -290,44 +470,46 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       padding: 0 2px;
     }
 
     .section-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .step-num {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--gold-soft);
-      color: var(--gold-2);
+      color: var(--gold-1);
       border: 1px solid var(--gold-border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     .card-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 15px;
       box-shadow: var(--shadow);
     }
 
     /* =========================================================================
-       STEP 1: SERVICES
+       STEP 1: SERVICE CARDS WITH DURATION
        ========================================================================= */
     .services-grid {
       display: grid;
@@ -336,15 +518,15 @@
 
     .service-btn {
       width: 100%;
-      min-height: 60px;
+      min-height: 66px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border);
-      background: var(--surface);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       color: var(--text);
       font-family: inherit;
       font-size: 15.5px;
@@ -355,7 +537,7 @@
     }
 
     .service-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.985);
     }
 
     .service-left {
@@ -366,32 +548,55 @@
     }
 
     .service-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--surface-2);
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(212, 164, 63, 0.12);
+      border: 1px solid rgba(232, 194, 108, 0.26);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 21px;
       flex-shrink: 0;
     }
 
     .service-name {
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 15.5px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .service-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .service-price {
       font-weight: 800;
-      font-size: 14px;
-      padding: 6px 10px;
+      font-size: 13px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface-3);
+      border: 1px solid rgba(232, 194, 108, 0.2);
+      color: var(--gold-1);
       white-space: nowrap;
+    }
+
+    .service-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(232, 194, 108, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: transparent;
       flex-shrink: 0;
     }
 
@@ -399,16 +604,24 @@
       background: var(--gold-grad);
       color: var(--on-gold);
       border-color: transparent;
-      box-shadow: 0 10px 22px rgba(185, 137, 43, 0.28);
+      box-shadow: var(--shadow-gold);
     }
 
     .service-btn.selected .service-icon {
-      background: rgba(21, 17, 10, 0.14);
+      background: rgba(18, 14, 7, 0.14);
+      border-color: rgba(18, 14, 7, 0.18);
     }
 
     .service-btn.selected .service-price {
-      background: rgba(21, 17, 10, 0.15);
+      background: rgba(18, 14, 7, 0.14);
+      border-color: rgba(18, 14, 7, 0.15);
       color: var(--on-gold);
+    }
+
+    .service-btn.selected .service-check {
+      background: var(--on-gold);
+      border-color: var(--on-gold);
+      color: var(--gold-1);
     }
 
     /* =========================================================================
@@ -421,6 +634,7 @@
       padding: 2px 2px 6px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
 
     .dates-row::-webkit-scrollbar {
@@ -428,12 +642,12 @@
     }
 
     .date-chip {
-      min-width: 78px;
-      min-height: 76px;
+      min-width: 82px;
+      min-height: 82px;
       padding: 10px 10px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border);
-      background: var(--surface);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       color: var(--text);
       font-family: inherit;
       display: flex;
@@ -443,8 +657,9 @@
       gap: 3px;
       cursor: pointer;
       flex-shrink: 0;
+      scroll-snap-align: start;
       box-shadow: var(--shadow);
-      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .date-chip:active {
@@ -454,11 +669,11 @@
     .date-week {
       font-size: 12px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--gold-1);
     }
 
     .date-day {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       line-height: 1.1;
     }
@@ -473,12 +688,12 @@
       background: var(--gold-grad);
       color: var(--on-gold);
       border-color: transparent;
-      box-shadow: 0 10px 20px rgba(185, 137, 43, 0.28);
+      box-shadow: var(--shadow-gold);
     }
 
     .date-chip.selected .date-week,
     .date-chip.selected .date-month {
-      color: rgba(21, 17, 10, 0.78);
+      color: rgba(18, 14, 7, 0.82);
     }
 
     /* =========================================================================
@@ -490,13 +705,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
       border-radius: 14px;
       background: var(--gold-soft);
       border: 1px solid var(--gold-border);
       font-size: 12.5px;
       font-weight: 700;
+      color: var(--gold-1);
     }
 
     .admin-actions {
@@ -505,11 +721,11 @@
     }
 
     .mini-btn {
-      min-height: 34px;
-      padding: 4px 10px;
+      min-height: 35px;
+      padding: 5px 11px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
       color: var(--text);
       font-family: inherit;
       font-size: 12px;
@@ -525,20 +741,22 @@
 
     .time-hint {
       text-align: center;
-      padding: 18px 12px;
+      padding: 20px 12px;
       color: var(--muted);
       font-size: 14px;
     }
 
     .time-group + .time-group {
-      margin-top: 14px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
     }
 
     .time-group-label {
       font-size: 13px;
       font-weight: 700;
-      color: var(--muted);
-      margin: 0 0 8px;
+      color: var(--gold-1);
+      margin: 0 0 9px;
     }
 
     .time-grid {
@@ -548,7 +766,7 @@
     }
 
     .time-btn {
-      min-height: 48px;
+      min-height: 50px;
       padding: 8px 6px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
@@ -563,7 +781,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .time-btn:active {
@@ -574,7 +792,7 @@
       background: var(--gold-grad);
       color: var(--on-gold);
       border-color: transparent;
-      box-shadow: 0 8px 18px rgba(185, 137, 43, 0.25);
+      box-shadow: 0 8px 20px rgba(207, 160, 59, 0.3);
     }
 
     .time-btn.is-off {
@@ -595,7 +813,7 @@
        STEP 4: CUSTOMER INFO
        ========================================================================= */
     .field + .field {
-      margin-top: 12px;
+      margin-top: 13px;
     }
 
     .field label {
@@ -603,12 +821,12 @@
       font-size: 13px;
       font-weight: 700;
       margin-bottom: 6px;
-      color: var(--text);
+      color: #e9e1d2;
     }
 
     .field input {
       width: 100%;
-      min-height: 48px;
+      min-height: 50px;
       padding: 12px 14px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
@@ -618,6 +836,10 @@
       font-size: 16px;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input::placeholder {
+      color: #7c7466;
     }
 
     .field input:focus {
@@ -632,6 +854,316 @@
       min-height: 17px;
     }
 
+    .barber-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .barber-chip {
+      min-height: 40px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .barber-chip:active {
+      transform: scale(0.96);
+    }
+
+    .barber-chip.selected {
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(207, 160, 59, 0.25);
+    }
+
+    /* =========================================================================
+       CONTENT SECTIONS (WHY US, GALLERY, BARBERS, ABOUT, CONTACT, FAQ, SOCIAL)
+       ========================================================================= */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .why-card {
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .why-card .w-emoji {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(232, 194, 108, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .why-card .w-title {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .why-card .w-text {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+
+    .gallery-card {
+      position: relative;
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 11px 13px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .gallery-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(232, 194, 108, 0.45), transparent);
+    }
+
+    .gallery-card .g-emoji {
+      width: 58px;
+      height: 58px;
+      margin: 2px auto 0;
+      border-radius: 18px;
+      background: radial-gradient(circle at 30% 30%, rgba(232, 194, 108, 0.2), rgba(212, 164, 63, 0.06));
+      border: 1px solid rgba(232, 194, 108, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .gallery-card .g-name {
+      margin-top: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .barber-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .barber-card .b-emoji {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .barber-card img.b-photo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid var(--gold-border);
+      flex-shrink: 0;
+    }
+
+    .barber-card .b-name {
+      font-weight: 800;
+      font-size: 16.5px;
+      color: var(--text);
+    }
+
+    .barber-card .b-role {
+      color: var(--gold-1);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .about-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold-2);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .about-card p {
+      margin: 0 0 11px;
+      color: #d6cebe;
+      font-size: 14.5px;
+      line-height: 1.72;
+    }
+
+    .about-card p:first-child {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .about-card p:last-child {
+      margin-bottom: 0;
+      color: var(--gold-1);
+      font-weight: 600;
+    }
+
+    .contact-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .social-btn {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .social-btn:active {
+      transform: scale(0.98);
+    }
+
+    .contact-btn-featured {
+      grid-column: 1 / -1;
+    }
+
+    .contact-btn-gold {
+      background: var(--gold-grad);
+      color: var(--on-gold);
+      border-color: transparent;
+      box-shadow: var(--shadow-gold);
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 9px;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: var(--border-strong);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(232, 194, 108, 0.3);
+      color: var(--gold-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .faq-item[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-item p {
+      margin: 10px 0 2px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.62;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-row .social-btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
     /* =========================================================================
        STICKY BOTTOM BAR
        ========================================================================= */
@@ -642,9 +1174,10 @@
       bottom: 0;
       z-index: 40;
       background: var(--bar-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
     }
 
@@ -664,6 +1197,7 @@
     .summary-service {
       font-size: 13.5px;
       font-weight: 800;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -671,7 +1205,8 @@
 
     .summary-datetime {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--gold-1);
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -679,7 +1214,7 @@
 
     .cta-btn {
       min-height: 50px;
-      padding: 0 18px;
+      padding: 0 20px;
       border-radius: 16px;
       border: none;
       background: var(--gold-grad);
@@ -690,7 +1225,7 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(185, 137, 43, 0.3);
+      box-shadow: var(--shadow-gold);
       transition: transform 0.14s ease, filter 0.2s ease;
     }
 
@@ -705,8 +1240,8 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -717,16 +1252,17 @@
       width: 100%;
       max-width: 340px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 22px;
-      padding: 18px;
-      box-shadow: var(--shadow);
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
     }
 
     .modal-title {
       margin: 0 0 6px;
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 800;
+      color: var(--gold-1);
     }
 
     .modal-sub {
@@ -764,17 +1300,17 @@
     }
 
     .success-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 22px 16px;
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 24px 16px;
       box-shadow: var(--shadow);
       text-align: center;
     }
 
     .check-circle {
-      width: 68px;
-      height: 68px;
+      width: 70px;
+      height: 70px;
       margin: 0 auto 12px;
       border-radius: 50%;
       background: var(--gold-soft);
@@ -782,12 +1318,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 24px rgba(212, 164, 63, 0.25);
     }
 
     .check-svg {
       width: 34px;
       height: 34px;
-      stroke: var(--gold-2);
+      stroke: var(--gold-1);
       stroke-width: 3.2;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -810,10 +1347,11 @@
       margin: 0 0 14px;
       font-size: 21px;
       font-weight: 800;
+      color: var(--text);
     }
 
     .ticket {
-      background: var(--surface-2);
+      background: var(--bg);
       border: 1.5px dashed var(--gold-border);
       border-radius: 18px;
       padding: 14px;
@@ -826,7 +1364,7 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
-      padding: 6px 0;
+      padding: 7px 0;
       font-size: 14px;
     }
 
@@ -842,6 +1380,7 @@
 
     .ticket-val {
       font-weight: 800;
+      color: var(--text);
       text-align: right;
       word-break: break-word;
     }
@@ -877,13 +1416,13 @@
       background: var(--gold-grad);
       color: var(--on-gold);
       border: none;
-      box-shadow: 0 10px 22px rgba(185, 137, 43, 0.28);
+      box-shadow: var(--shadow-gold);
     }
 
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
     }
 
     .copy-feedback {
@@ -912,43 +1451,6 @@
       font-size: 13px;
       color: var(--muted);
     }
-    /* ===== Extra sections ===== */
-    #shopName { font-family: "Cinzel", "Times New Roman", serif; font-weight: 800; letter-spacing: 3px; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; }
-    .shop-name-am { margin: 2px 0 8px; font-size: 17px; font-weight: 700; color: #efe9db; }
-    .why-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 12px; text-align: center; box-shadow: var(--shadow); }
-    .why-card .w-emoji { font-size: 30px; }
-    .why-card .w-title { margin-top: 6px; font-weight: 800; font-size: 14.5px; }
-    .why-card .w-text { margin-top: 4px; color: var(--muted); font-size: 13px; }
-    .about-photo { width: 100%; max-height: 340px; object-fit: cover; object-position: top; border-radius: var(--radius-md); margin-bottom: 14px; display: block; }
-    .barber-card img.b-photo { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--gold-border); }
-    .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 16px; box-shadow: var(--shadow); }
-    .about-card p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
-    .about-card p:last-child { margin-bottom: 0; }
-    .contact-row { display: flex; flex-direction: column; gap: 10px; }
-    .hero-logo { display: block; width: 118px; height: 118px; object-fit: cover; border-radius: 50%; margin: 10px auto 12px; border: 2px solid var(--gold-border); box-shadow: var(--shadow); }
-    .offer-banner { display: inline-block; margin: 2px 0 14px; padding: 7px 14px; border-radius: 999px; background: var(--gold-grad); color: var(--on-gold); font-weight: 800; font-size: 13.5px; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 10px 12px; text-align: center; box-shadow: var(--shadow); }
-    .gallery-card .g-emoji { font-size: 40px; line-height: 1.2; }
-    .gallery-card img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
-    .gallery-card .g-name { margin-top: 8px; font-weight: 700; font-size: 14px; }
-    .barber-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px; }
-    .barber-card .b-emoji { font-size: 34px; }
-    .barber-card .b-name { font-weight: 800; font-size: 16px; }
-    .barber-card .b-role { color: var(--muted); font-size: 13px; }
-    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px; }
-    .review-card .r-stars { color: var(--gold-2); letter-spacing: 2px; }
-    .review-card .r-name { font-weight: 700; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 8px; }
-    .faq-item summary { font-weight: 700; cursor: pointer; }
-    .faq-item p { margin: 8px 0 2px; color: var(--muted); font-size: 14px; }
-    .gift-card { background: var(--hero-bg); color: #f5f1e8; border-radius: var(--radius-lg); padding: 20px 16px; text-align: center; }
-    .gift-card .gift-emoji { font-size: 38px; }
-    .social-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .social-btn { flex: 1; min-width: 100px; text-align: center; padding: 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
-    .barber-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .barber-chip { padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .barber-chip.selected { background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
   </style>
 </head>
 <body>
@@ -960,14 +1462,33 @@
           <span class="hero-dot" aria-hidden="true"></span>
           <span data-t="badge">ቀጠሮ መያዣ</span>
         </div>
-        <span style="display:flex;gap:8px"><button class="admin-toggle" id="langToggleBtn" type="button">EN</button><button class="admin-toggle" id="adminToggleBtn" type="button">🔒 ባርበር</button></span>
+        <div class="hero-controls">
+          <button class="admin-toggle" id="langToggleBtn" type="button">EN</button>
+          <button class="admin-toggle" id="adminToggleBtn" type="button">🔒 ባርበር</button>
+        </div>
       </div>
-      <img class="hero-logo" src="logo.webp" alt="USMI BARBER" width="118" height="118">
-      <h1 id="shopName"></h1>
-      <p class="shop-name-am" id="shopNameAm"></p>
-      <p class="hero-hours" id="shopHours"></p>
-      <p class="hero-hours" id="shopAddress" style="margin-top:-10px"></p>
-      <div><span class="offer-banner hidden" id="offerBanner"></span></div>
+
+      <div class="hero-crest">
+        <img class="hero-logo" id="heroLogoImg" src="logo.webp" alt="USMI BARBER" width="104" height="104" onerror="this.style.display='none';document.getElementById('heroLogoFallback').classList.remove('hidden');">
+        <div class="hero-crest-fallback hidden" id="heroLogoFallback" aria-hidden="true">💈</div>
+      </div>
+
+      <h1 id="shopName">USMI BARBER</h1>
+      <p class="shop-name-am" id="shopNameAm">ኡስማን የወንዶች ፀጉር ቤት</p>
+      <div class="hero-divider" aria-hidden="true"><span>◆</span></div>
+
+      <div class="hero-meta">
+        <p class="hero-hours" id="shopHours"></p>
+        <p class="hero-address" id="shopAddress">📍 ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ</p>
+      </div>
+
+      <div class="hero-pills">
+        <a class="map-pill hidden" id="shopMapLink" href="#" target="_blank" rel="noopener noreferrer" data-t="viewMap">📍 ካርታ ላይ ይዩ (Google Maps)</a>
+        <span class="offer-banner hidden" id="offerBanner"></span>
+      </div>
+
+      <button class="hero-cta" id="heroBookBtn" type="button" data-t="heroBook">✂️ ቀጠሮ ያዙ</button>
+
       <div class="progress" aria-label="የቀጠሮ ደረጃዎች">
         <div class="progress-seg" id="prog1"></div>
         <div class="progress-seg" id="prog2"></div>
@@ -1038,7 +1559,7 @@
       </section>
     </div>
 
-    <!-- Extra Sections: Gallery / Barbers / Reviews / Gift / FAQ / Social -->
+    <!-- Extra Sections: Why Choose Us / Gallery / Barbers / About / Contact / FAQ / Social -->
     <div id="extraSections">
       <section class="section" id="secWhy">
         <div class="section-head"><h2 class="section-title"><span>👑</span><span data-t="secWhy">ለምን እኛን ይመርጣሉ?</span></h2></div>
@@ -1060,10 +1581,8 @@
         <div id="barberProfiles"></div>
       </section>
 
-
-
       <section class="section" id="secAbout">
-        <div class="section-head"><h2 class="section-title"><span>💈</span><span data-t="secAbout">ስለ ኡስማን</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>✂️</span><span data-t="secAbout">ስለ ኡስማን</span></h2></div>
         <div class="about-card">
           <p data-t="about1">USMI BARBER — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
           <p data-t="about2">ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
@@ -1074,9 +1593,10 @@
       <section class="section" id="secContact">
         <div class="section-head"><h2 class="section-title"><span>📞</span><span data-t="secContact">ያግኙን</span></h2></div>
         <div class="contact-row">
-          <a class="social-btn" id="btnContactCall" href="#" data-t="contactCall">📞 ደውሉ — 0920630767</a>
-          <a class="social-btn" id="btnContactWa" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-          <a class="social-btn" id="btnContactTg" href="#" target="_blank" rel="noopener noreferrer">✈️ Telegram — @Usmihamza20</a>
+          <a class="social-btn contact-btn-featured contact-btn-gold" id="btnContactCall" href="tel:+251920630767" data-t="contactCall">📞 ደውሉ — 0920630767</a>
+          <a class="social-btn contact-btn-featured" id="btnContactTg" href="https://t.me/Usmihamza20" target="_blank" rel="noopener noreferrer">✈️ Telegram — @Usmihamza20</a>
+          <a class="social-btn" id="btnContactWa" href="https://wa.me/251920630767" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          <a class="social-btn hidden" id="btnContactMap" href="#" target="_blank" rel="noopener noreferrer" data-t="viewMap">📍 ካርታ ላይ ይዩ (Google Maps)</a>
         </div>
       </section>
 
@@ -1188,6 +1708,7 @@
       if (lang !== "en") lang = "am";
       const STR = {
         badge: ["ቀጠሮ መያዣ", "Appointment Booking"],
+        heroBook: ["✂️ ቀጠሮ ያዙ", "✂️ Book Now"],
         step1: ["አገልግሎት ይምረጡ", "Choose a Service"],
         step2: ["ቀን ይምረጡ", "Choose a Date"],
         step3: ["ሰዓት ይምረጡ", "Choose a Time"],
@@ -1244,7 +1765,8 @@
         hintPickDate: ["ሰዓቶችን ለማየት መጀመሪያ ቀን ይምረጡ", "Pick a date first to see the times"],
         noSlotsToday: ["ለዛሬ ክፍት ሰዓት አልቀረም — እባክዎ ሌላ ቀን ይምረጡ", "No open slots left today — please pick another day"],
         noSlotsDay: ["ለዚህ ቀን ክፍት ሰዓት የለም — እባክዎ ሌላ ቀን ይምረጡ", "No open slots on this day — please pick another day"],
-        adminBanner: ["ሰዓት ለመዝጋት/ለመክፈት ይንኩ (OFF)", "Tap a slot to close/open it (OFF)"],
+        viewMap: ["📍 ካርታ ላይ ይዩ (Google Maps)", "📍 View on Google Maps"],
+        adminBanner: ["ሰዓት ለመዝጋት/ለመክፈት ወይም የተያዘን ለመሰረዝ ይንኩ", "Tap a slot to close/open or clear a booking"],
         dayOff: ["ቀኑን OFF", "Close Day"],
         dayOn: ["ቀኑን ክፈት", "Open Day"],
         grpDay: ["☀️ ቀን", "☀️ Daytime"],
@@ -1256,7 +1778,7 @@
         ctaTime: ["ሰዓት ይምረጡ", "Choose a time"],
         ctaName: ["ስም ያስገቡ", "Enter your name"],
         ctaPhone: ["ስልክ ያስገቡ", "Enter your phone"],
-        ctaReady: ["ቀጠሮ ያዝ", "Book Appointment"],
+        ctaReady: ["ቀጠሮ ያዙ", "Book Appointment"],
         errName: ["ቢያንስ 2 ፊደል ስም ያስገቡ", "Enter a name (at least 2 characters)"],
         errPhone: ["ትክክለኛ ስልክ ቁጥር ያስገቡ (ቢያንስ 9 አሃዝ)", "Enter a valid phone number (at least 9 digits)"],
         errPin: ["የተሳሳተ PIN ነው", "Incorrect PIN"],
@@ -1267,6 +1789,7 @@
         tName: ["ስም", "Name"],
         tPhone: ["ስልክ", "Phone"],
         copied: ["መልዕክቱ ተኮፒቷል!", "Message copied!"],
+        copyManual: ["ከታች ያለውን መልዕክት ይቅዱ፦", "Copy the message below:"],
         anyone: ["ማንም ይሁን", "Anyone"],
         galAdd: ["አዲስ ናሙና ጨምር", "Add New Sample"],
         galName: ["የቅጡ ስም", "Style name"],
@@ -1337,6 +1860,7 @@
         barService: document.getElementById("barService"),
         barDateTime: document.getElementById("barDateTime"),
         ctaBtn: document.getElementById("ctaBtn"),
+        heroBookBtn: document.getElementById("heroBookBtn"),
         ticketBox: document.getElementById("ticketBox"),
         btnTelegram: document.getElementById("btnTelegram"),
         btnCall: document.getElementById("btnCall"),
@@ -1487,16 +2011,42 @@
         return slots;
       }
 
+      function getSelectedService() {
+        return state.serviceIndex >= 0 ? CFG.services[state.serviceIndex] : null;
+      }
+
+      function getServiceSlotsCount(svc) {
+        const duration = svc && svc.d ? svc.d : CFG.slot;
+        return Math.max(1, Math.ceil(duration / CFG.slot));
+      }
+
+      function canFitServiceAtSlot(dateObj, startMinutes, svc) {
+        if (!dateObj) return false;
+        const slotsNeeded = getServiceSlotsCount(svc);
+        const duration = svc && svc.d ? svc.d : CFG.slot;
+        if (startMinutes + duration > CFG.close || startMinutes + slotsNeeded * CFG.slot > CFG.close) {
+          return false;
+        }
+        for (let k = 0; k < slotsNeeded; k++) {
+          const slotM = startMinutes + k * CFG.slot;
+          if (isSlotBlocked(dateObj.iso, slotM)) {
+            return false;
+          }
+        }
+        return true;
+      }
+
       function getAvailableSlots(dateObj) {
         const base = getAllBaseSlots(dateObj);
         if (state.adminMode) return base;
+        const svc = getSelectedService();
         return base.filter(function (m) {
-          return !isSlotBlocked(dateObj.iso, m);
+          return canFitServiceAtSlot(dateObj, m, svc);
         });
       }
 
       /* =======================================================================
-         STORAGE & OPTIONAL GOOGLE SHEETS SYNC
+         STORAGE & FIREBASE REALTIME DATABASE SYNC
          ======================================================================= */
       function isNameValid(val) {
         return val.trim().length >= 2;
@@ -1590,7 +2140,7 @@
           state.bookedMap = newBooked;
           state.offMap = newOff;
           saveLocalSlotsState();
-          if (state.selectedDate && state.selectedSlot !== null && isSlotBlocked(state.selectedDate.iso, state.selectedSlot)) {
+          if (state.selectedDate && state.selectedSlot !== null && !canFitServiceAtSlot(state.selectedDate, state.selectedSlot, getSelectedService())) {
             state.selectedSlot = null;
           }
           renderTimes();
@@ -1615,20 +2165,46 @@
         }
       }
 
-      function markSlotBooked(dateIso, slotMinutes, svcName, name, phone) {
+      function markSlotBooked(dateIso, slotMinutes, svc, name, phone) {
         if (!state.bookedMap[dateIso]) state.bookedMap[dateIso] = [];
-        if (!state.bookedMap[dateIso].includes(slotMinutes)) {
-          state.bookedMap[dateIso].push(slotMinutes);
+        const slotsNeeded = getServiceSlotsCount(svc);
+        const svcLabel = typeof svc === "string" ? svc : svc.n;
+        const duration = svc && svc.d ? svc.d : CFG.slot;
+        for (let k = 0; k < slotsNeeded; k++) {
+          const m = slotMinutes + k * CFG.slot;
+          if (!state.bookedMap[dateIso].includes(m)) {
+            state.bookedMap[dateIso].push(m);
+          }
+          dbRequest("/slots/" + encodeURIComponent(dateIso) + "/booked/" + m + ".json", "PUT", {
+            service: svcLabel,
+            name: name,
+            phone: phone,
+            duration: duration,
+            continued: k > 0
+          });
         }
         saveLocalSlotsState();
-        dbRequest("/slots/" + encodeURIComponent(dateIso) + "/booked/" + slotMinutes + ".json", "PUT", {
-          service: svcName,
-          name: name,
-          phone: phone
-        });
+      }
+
+      function unbookSlot(dateIso, slotMinutes) {
+        if (state.bookedMap[dateIso]) {
+          state.bookedMap[dateIso] = state.bookedMap[dateIso].filter(function (m) { return m !== slotMinutes; });
+        }
+        if (state.offMap[dateIso]) {
+          state.offMap[dateIso] = state.offMap[dateIso].filter(function (m) { return m !== slotMinutes; });
+        }
+        dbRequest("/slots/" + encodeURIComponent(dateIso) + "/booked/" + slotMinutes + ".json", "DELETE");
+        dbRequest("/slots/" + encodeURIComponent(dateIso) + "/off/" + slotMinutes + ".json", "DELETE");
+        saveLocalSlotsState();
+        renderTimes();
+        updateBarAndProgress();
       }
 
       function toggleSlotOff(dateIso, slotMinutes) {
+        if (isSlotBooked(dateIso, slotMinutes)) {
+          unbookSlot(dateIso, slotMinutes);
+          return;
+        }
         if (!state.offMap[dateIso]) state.offMap[dateIso] = [];
         const idx = state.offMap[dateIso].indexOf(slotMinutes);
         const turnOff = idx === -1;
@@ -1673,9 +2249,27 @@
         if (amEl && CFG.shopAm) amEl.textContent = CFG.shopAm;
         const openEth = getEthTimeParts(CFG.open).ethStr;
         const closeEth = getEthTimeParts(CFG.close).ethStr;
-        el.shopHours.textContent = T("open") + " · " + (lang === "en" ? formatWesternTime(CFG.open) + " – " + formatWesternTime(CFG.close) : openEth + " – " + closeEth);
+        el.shopHours.textContent = "🕒 " + T("open") + " · " + (lang === "en" ? formatWesternTime(CFG.open) + " – " + formatWesternTime(CFG.close) : openEth + " – " + closeEth);
         const addrEl = document.getElementById("shopAddress");
-        if (addrEl) addrEl.textContent = "📍 " + T("addr");
+        const addrText = lang === "en" ? (CFG.addressEn || CFG.address) : (CFG.address || T("addr"));
+        if (addrEl) {
+          if (addrText) {
+            addrEl.textContent = "📍 " + addrText;
+            addrEl.classList.remove("hidden");
+          } else {
+            addrEl.classList.add("hidden");
+          }
+        }
+        const mapEl = document.getElementById("shopMapLink");
+        if (mapEl) {
+          if (CFG.mapsUrl) {
+            mapEl.href = CFG.mapsUrl;
+            mapEl.textContent = T("viewMap");
+            mapEl.classList.remove("hidden");
+          } else {
+            mapEl.classList.add("hidden");
+          }
+        }
         el.adminToggleBtn.classList.toggle("active", state.adminMode);
         el.adminToggleBtn.textContent = state.adminMode ? (lang === "en" ? "🔓 Barber (ON)" : "🔓 ባርበር (ON)") : (lang === "en" ? "🔒 Barber" : "🔒 ባርበር");
       }
@@ -1683,10 +2277,11 @@
       function renderServices() {
         el.servicesList.replaceChildren();
         CFG.services.forEach(function (svc, idx) {
+          const isSelected = idx === state.serviceIndex;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "service-btn" + (idx === state.serviceIndex ? " selected" : "");
-          btn.setAttribute("aria-pressed", idx === state.serviceIndex ? "true" : "false");
+          btn.className = "service-btn" + (isSelected ? " selected" : "");
+          btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
 
           const left = document.createElement("span");
           left.className = "service-left";
@@ -1702,16 +2297,31 @@
           left.appendChild(icon);
           left.appendChild(name);
 
+          const right = document.createElement("span");
+          right.className = "service-right";
+
           const price = document.createElement("span");
           price.className = "service-price";
-          price.textContent = [formatPrice(svc.p), svc.d ? svc.d + " " + T("min") : ""].filter(Boolean).join(" · ");
+          price.textContent = [formatPrice(svc.p), svc.d ? "⏱ " + svc.d + " " + T("min") : ""].filter(Boolean).join(" · ");
+
+          const check = document.createElement("span");
+          check.className = "service-check";
+          check.setAttribute("aria-hidden", "true");
+          check.textContent = isSelected ? "✓" : "";
+
+          right.appendChild(price);
+          right.appendChild(check);
 
           btn.appendChild(left);
-          btn.appendChild(price);
+          btn.appendChild(right);
 
           btn.addEventListener("click", function () {
             state.serviceIndex = idx;
+            if (state.selectedDate && state.selectedSlot !== null && !canFitServiceAtSlot(state.selectedDate, state.selectedSlot, svc)) {
+              state.selectedSlot = null;
+            }
             renderServices();
+            renderTimes();
             updateBarAndProgress();
           });
 
@@ -1863,7 +2473,7 @@
             if (state.adminMode) {
               const badge = document.createElement("span");
               badge.className = "slot-badge";
-              badge.textContent = booked ? "ተይዟል" : (off ? "OFF" : "ON");
+              badge.textContent = booked ? T("booked") : (off ? "OFF" : "ON");
               btn.appendChild(badge);
             }
 
@@ -1896,7 +2506,7 @@
 
       function updateBarAndProgress() {
         const svc = CFG.services[state.serviceIndex];
-        el.barService.textContent = svc ? (svc.i + " " + svcName(svc) + (svc.p > 0 ? " · " + formatPrice(svc.p) : "")) : "";
+        el.barService.textContent = svc ? (svc.i + " " + svcName(svc) + (svc.p > 0 ? " · " + formatPrice(svc.p) : (svc.d ? " · " + svc.d + " " + T("min") : ""))) : "";
 
         const datePart = state.selectedDate ? dateLabel(state.selectedDate) : T("noDate");
         const timePart = state.selectedSlot !== null ? slotText(state.selectedSlot) : T("noTime");
@@ -1925,7 +2535,7 @@
         const westTime = formatWesternTime(slotMinutes);
         return [
           "ሰላም! አዲስ የፀጉር ቤት ቀጠሮ",
-          "አገልግሎት: " + svc.n + priceSuffix(svc),
+          "አገልግሎት: " + svc.n + priceSuffix(svc) + (svc.d ? " (" + svc.d + " ደቂቃ)" : ""),
           "ባርበር: " + state.barberChoice,
           "ቀን: " + dateObj.label + " " + dateObj.ethYear + " ዓ.ም",
           "ሰዓት: " + ethTime + " (" + westTime + ")",
@@ -1941,7 +2551,7 @@
         state.submittedMessage = msg;
 
         saveCustomer();
-        markSlotBooked(state.selectedDate.iso, state.selectedSlot, svc.n, state.name.trim(), state.phone.trim());
+        markSlotBooked(state.selectedDate.iso, state.selectedSlot, svc, state.name.trim(), state.phone.trim());
 
         el.ticketBox.replaceChildren();
         const rows = [
@@ -2003,15 +2613,15 @@
             el.copyFallback.select();
             const ok = document.execCommand("copy");
             if (ok) {
-              el.copyFeedback.textContent = "መልዕክቱ ተኮፒቷል!";
+              el.copyFeedback.textContent = T("copied");
               el.copyFallback.classList.add("hidden");
             } else {
-              el.copyFeedback.textContent = "ከታች ያለውን መልዕክት ይቅዱ፦";
+              el.copyFeedback.textContent = T("copyManual");
             }
           } catch (fallbackErr) {
             el.copyFallback.classList.remove("hidden");
             el.copyFallback.value = text;
-            el.copyFeedback.textContent = "ከታች ያለውን መልዕክት ይቅዱ፦";
+            el.copyFeedback.textContent = T("copyManual");
           }
         }
       }
@@ -2049,12 +2659,82 @@
         el.pinModal.classList.add("hidden");
       }
 
+      function sha256Hex(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = "";
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        const hash = sha256Hex.h = sha256Hex.h || [];
+        const k = sha256Hex.k = sha256Hex.k || [];
+        let primeCounter = k.length;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += "\x80";
+        while (ascii.length % 64 - 56) ascii += "\x00";
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = ((asciiBitLength / maxWord) | 0);
+        words[words.length] = (asciiBitLength);
+        for (let j = 0; j < words.length;) {
+          const w = words.slice(j, j += 16);
+          const oldHash = hash.slice(0);
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 = hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+              (w[i] = (i < 16) ? w[i] : (
+                w[i - 16] +
+                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                w[i - 7] +
+                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash.unshift((temp1 + temp2) | 0);
+            hash[4] = (hash[4] + temp1) | 0;
+            hash.pop();
+          }
+          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? "0" : "") + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      function verifyPin(rawPin) {
+        const entered = String(rawPin || "").trim();
+        if (!entered) return false;
+        if (CFG.adminPin && String(CFG.adminPin).trim() !== "") {
+          return entered === String(CFG.adminPin).trim();
+        }
+        const utf8Bytes = unescape(encodeURIComponent(entered));
+        return sha256Hex(utf8Bytes) === String(CFG.adminPinHash || "").toLowerCase();
+      }
+
       function submitPin() {
-        if (el.pinInput.value.trim() === String(CFG.adminPin)) {
+        if (verifyPin(el.pinInput.value)) {
           state.adminMode = true;
           closePinModal();
-      renderHeader();
-      renderExtras();
+          renderHeader();
+          renderExtras();
           renderTimes();
           el.secTime.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
@@ -2065,6 +2745,16 @@
       /* =======================================================================
          EVENT LISTENERS
          ======================================================================= */
+      if (el.heroBookBtn) {
+        el.heroBookBtn.addEventListener("click", function () {
+          if (el.successView && !el.successView.classList.contains("hidden")) {
+            resetBooking();
+            return;
+          }
+          el.secService.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
       el.adminToggleBtn.addEventListener("click", function () {
         if (state.adminMode) {
           state.adminMode = false;
@@ -2244,9 +2934,13 @@
         const options = CFG.barbers.map(function (b) { return { am: b.n, en: b.ne || b.n }; }).concat([{ am: "ማንም ይሁን", en: "Anyone" }]);
         options.forEach(function (opt) {
           const label = lang === "en" ? opt.en : opt.am;
+          const isSelected = state.barberChoice === opt.am;
+          if (isSelected) {
+            state.barberChoiceLabel = label;
+          }
           const chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "barber-chip" + (state.barberChoice === opt.am ? " selected" : "");
+          chip.className = "barber-chip" + (isSelected ? " selected" : "");
           chip.textContent = label;
           chip.addEventListener("click", function () {
             state.barberChoice = opt.am;
@@ -2259,68 +2953,80 @@
 
       function renderExtras() {
         const offer = document.getElementById("offerBanner");
-        if (offer && CFG.newClientOffer) {
-      offer.textContent = "🎉 " + T("offer");
-      offer.classList.remove("hidden");
+        if (offer) {
+          const offerTxt = lang === "en" ? (CFG.newClientOfferEn || CFG.newClientOffer) : CFG.newClientOffer;
+          if (offerTxt) {
+            offer.textContent = "🎉 " + offerTxt;
+            offer.classList.remove("hidden");
+          } else {
+            offer.classList.add("hidden");
+          }
         }
         renderGallery();
         const prof = document.getElementById("barberProfiles");
         if (prof) {
-      prof.replaceChildren();
-      (CFG.barbers || []).forEach(function (b) {
-        const card = document.createElement("div");
-        card.className = "barber-card";
-        let em;
-        if (b.img) {
-          em = document.createElement("img");
-          em.className = "b-photo"; em.src = b.img; em.alt = b.n; em.loading = "lazy";
-        } else {
-          em = document.createElement("span");
-          em.className = "b-emoji"; em.textContent = b.e || "💈";
+          prof.replaceChildren();
+          (CFG.barbers || []).forEach(function (b) {
+            const card = document.createElement("div");
+            card.className = "barber-card";
+            let em;
+            if (b.img) {
+              em = document.createElement("img");
+              em.className = "b-photo"; em.src = b.img; em.alt = b.n; em.loading = "lazy";
+            } else {
+              em = document.createElement("span");
+              em.className = "b-emoji"; em.textContent = b.e || "💈";
+            }
+            const tx = document.createElement("div");
+            const nm = document.createElement("div");
+            nm.className = "b-name"; nm.textContent = lang === "en" ? (b.ne || b.n) : b.n;
+            const rl = document.createElement("div");
+            rl.className = "b-role"; rl.textContent = lang === "en" ? (b.re || b.r || "") : (b.r || "");
+            tx.appendChild(nm); tx.appendChild(rl);
+            card.appendChild(em); card.appendChild(tx);
+            prof.appendChild(card);
+          });
         }
-        const tx = document.createElement("div");
-        const nm = document.createElement("div");
-        nm.className = "b-name"; nm.textContent = lang === "en" ? (b.ne || b.n) : b.n;
-        const rl = document.createElement("div");
-        rl.className = "b-role"; rl.textContent = lang === "en" ? (b.re || b.r || "") : (b.r || "");
-        tx.appendChild(nm); tx.appendChild(rl);
-        card.appendChild(em); card.appendChild(tx);
-        prof.appendChild(card);
-      });
+        const cleanPhone = (CFG.phone || "").replace(/\s+/g, "");
+        const waDigits = (CFG.phone || "").replace(/\D/g, "");
+        const displayPhone = cleanPhone.startsWith("+251") ? "0" + cleanPhone.slice(4) : cleanPhone;
+        const btnContactCall = document.getElementById("btnContactCall");
+        if (btnContactCall && cleanPhone) {
+          btnContactCall.href = "tel:" + cleanPhone;
+          btnContactCall.textContent = (lang === "en" ? "📞 Call — " + cleanPhone : "📞 ደውሉ — " + displayPhone);
         }
-        const rev = document.getElementById("reviewsList");
-        if (rev) {
-      rev.replaceChildren();
-      (CFG.reviews || []).forEach(function (r) {
-        const card = document.createElement("div");
-        card.className = "review-card";
-        const st = document.createElement("div");
-        st.className = "r-stars"; st.textContent = "★★★★★".slice(0, r.s || 5);
-        const tx = document.createElement("div");
-        tx.textContent = r.t;
-        const nm = document.createElement("div");
-        nm.className = "r-name"; nm.textContent = "— " + r.n;
-        card.appendChild(st); card.appendChild(tx); card.appendChild(nm);
-        rev.appendChild(card);
-      });
+        const btnContactWa = document.getElementById("btnContactWa");
+        if (btnContactWa && waDigits) {
+          btnContactWa.href = "https://wa.me/" + waDigits;
         }
-        const btnReview = document.getElementById("btnReview");
-        if (btnReview) btnReview.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! ስለ ኡስማን ፀጉር ቤት አስተያየት መስጠት እፈልጋለሁ:");
-        const btnGift = document.getElementById("btnGift");
-        if (btnGift) btnGift.href = "https://t.me/" + encodeURIComponent(CFG.telegram) + "?text=" + encodeURIComponent("ሰላም! የስጦታ ካርድ መግዛት እፈልጋለሁ።");
+        const btnContactTg = document.getElementById("btnContactTg");
+        if (btnContactTg && CFG.telegram) {
+          btnContactTg.href = "https://t.me/" + encodeURIComponent(CFG.telegram);
+          btnContactTg.textContent = "✈️ Telegram — @" + CFG.telegram;
+        }
+        const btnContactMap = document.getElementById("btnContactMap");
+        if (btnContactMap) {
+          if (CFG.mapsUrl) {
+            btnContactMap.href = CFG.mapsUrl;
+            btnContactMap.textContent = T("viewMap");
+            btnContactMap.classList.remove("hidden");
+          } else {
+            btnContactMap.classList.add("hidden");
+          }
+        }
         const row = document.getElementById("socialRow");
         if (row) {
-      row.replaceChildren();
-      const links = [["✈️ Telegram", "https://t.me/" + CFG.telegram]];
-      if (CFG.tiktok) links.push(["🎵 TikTok", "https://www.tiktok.com/@" + CFG.tiktok]);
-      if (CFG.instagram) links.push(["📸 Instagram", "https://www.instagram.com/" + CFG.instagram]);
-      links.forEach(function (pair) {
-        const a = document.createElement("a");
-        a.className = "social-btn"; a.href = pair[1];
-        a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = pair[0];
-        row.appendChild(a);
-      });
+          row.replaceChildren();
+          const links = [["✈️ Telegram", "https://t.me/" + CFG.telegram]];
+          if (CFG.tiktok) links.push(["🎵 TikTok", "https://www.tiktok.com/@" + CFG.tiktok]);
+          if (CFG.instagram) links.push(["📸 Instagram", "https://www.instagram.com/" + CFG.instagram]);
+          links.forEach(function (pair) {
+            const a = document.createElement("a");
+            a.className = "social-btn"; a.href = pair[1];
+            a.target = "_blank"; a.rel = "noopener noreferrer";
+            a.textContent = pair[0];
+            row.appendChild(a);
+          });
         }
         renderBarberChips();
       }
