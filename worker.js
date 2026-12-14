@@ -1,4 +1,4 @@
-// worker.js — USMI BARBER Telegram Alert & Video Proxy Worker (@Usmanbarberbot)
+// worker.js — USMI BARBER Telegram Alert, Video & Photo Proxy Worker (@Usmanbarberbot)
 // Secrets required in Cloudflare Worker Settings (NEVER put in index.html or repo):
 //   BOT_TOKEN -> Token from @BotFather for @Usmanbarberbot
 //   CHAT_ID   -> Usman's numeric Telegram chat ID
@@ -238,8 +238,18 @@ async function handleVideoStream(request, url, env, ctx, origin) {
     return json({ ok: false, error: "Unable to stream video." }, 502, origin, true);
   }
 
-  const upstreamType = tgStreamRes.headers.get("Content-Type") || "";
-  const safeContentType = upstreamType.startsWith("video/") ? upstreamType : "video/mp4";
+  const upstreamType = (tgStreamRes.headers.get("Content-Type") || "").toLowerCase();
+  const fpLower = String(resolved.filePath || "").toLowerCase();
+  let safeContentType = "video/mp4";
+  if (upstreamType.startsWith("video/") || upstreamType.startsWith("image/")) {
+    safeContentType = upstreamType;
+  } else if (/\.(jpe?g)(\?|$)/.test(fpLower)) {
+    safeContentType = "image/jpeg";
+  } else if (/\.png(\?|$)/.test(fpLower)) {
+    safeContentType = "image/png";
+  } else if (/\.webp(\?|$)/.test(fpLower)) {
+    safeContentType = "image/webp";
+  }
 
   // Case 1: Telegram returned native 206 Partial Content -> stream body directly
   if (tgStreamRes.status === 206) {
@@ -461,7 +471,7 @@ export default {
       }
 
       // DELETE /?action=delete_video — PIN-protected Telegram message cleanup when deleting a video
-      if (request.method === "DELETE" && url.searchParams.get("action") === "delete_video") {
+      if (request.method === "DELETE" && (url.searchParams.get("action") === "delete_video" || url.searchParams.get("action") === "delete_photo")) {
         const providedPin = request.headers.get("X-Admin-Pin") || url.searchParams.get("pin") || "";
         if (!(await verifyAdminPin(providedPin, env))) {
           return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
@@ -499,6 +509,74 @@ export default {
           "";
         if (!(await verifyAdminPin(providedPin, env))) {
           return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
+        }
+
+        const photoFile = formData.get("photo");
+        if (photoFile && typeof photoFile === "object" && typeof photoFile.size === "number") {
+          const pMime = String(photoFile.type || "");
+          const pName = String(photoFile.name || "barber.jpg");
+          if (pMime && pMime !== "application/octet-stream" && !/^image\//i.test(pMime) && !/\.(jpe?g|png|webp|gif)$/i.test(pName)) {
+            return json({ ok: false, error: `Unsupported image type (${pMime || pName}).` }, 400, origin, true);
+          }
+          const pSize = Number(photoFile.size || 0);
+          if (pSize <= 0) {
+            return json({ ok: false, error: "Uploaded photo is empty (0 bytes)." }, 400, origin, true);
+          }
+          if (pSize > 10 * 1024 * 1024) {
+            return json({ ok: false, error: "Photo exceeds 10 MB limit." }, 413, origin, true);
+          }
+
+          const barberName = String(formData.get("name") || "Barber").trim().slice(0, 60);
+          const safePhotoName = (pName.replace(/[^A-Za-z0-9._-]/g, "_").replace(/\.[^.]+$/, "") || "barber") + ".jpg";
+          const cleanPhotoBlob = typeof photoFile.slice === "function" ? photoFile.slice(0, pSize, pMime || "image/jpeg") : photoFile;
+
+          const tgPhotoForm = new FormData();
+          tgPhotoForm.append("chat_id", String(env.CHAT_ID));
+          tgPhotoForm.append("photo", cleanPhotoBlob, safePhotoName);
+          tgPhotoForm.append("caption", `💈 USMI BARBER — Barber: ${barberName}`);
+
+          let pRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, {
+            method: "POST",
+            body: tgPhotoForm
+          });
+          let pData = await pRes.json().catch(() => ({}));
+
+          if (!pRes.ok || !pData.ok || !pData.result) {
+            const docBlob = typeof photoFile.slice === "function" ? photoFile.slice(0, pSize, pMime || "image/jpeg") : cleanPhotoBlob;
+            const docForm = new FormData();
+            docForm.append("chat_id", String(env.CHAT_ID));
+            docForm.append("document", docBlob, safePhotoName);
+            docForm.append("caption", `💈 USMI BARBER — Barber: ${barberName}`);
+            const dRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, {
+              method: "POST",
+              body: docForm
+            });
+            const dData = await dRes.json().catch(() => ({}));
+            if (dRes.ok && dData.ok && dData.result) {
+              pRes = dRes;
+              pData = dData;
+            } else {
+              const e1 = pData.description || `HTTP ${pRes.status}`;
+              const e2 = dData.description || `HTTP ${dRes.status}`;
+              return json({ ok: false, error: `Telegram photo upload failed: ${e1 === e2 ? e1 : e1 + " / " + e2}` }, 502, origin, true);
+            }
+          }
+
+          const photoArr = Array.isArray(pData.result.photo) ? pData.result.photo : [];
+          const bestPhoto = photoArr.length > 0 ? photoArr[photoArr.length - 1] : (pData.result.document || {});
+          const photoFileId = bestPhoto.file_id || "";
+          if (!photoFileId) {
+            return json({ ok: false, error: "Telegram succeeded but returned no photo file_id." }, 502, origin, true);
+          }
+
+          return json({
+            ok: true,
+            photo: {
+              message_id: String(pData.result.message_id || ""),
+              file_id: photoFileId,
+              url: buildSafeStreamUrl(request.url, photoFileId)
+            }
+          }, 200, origin, true);
         }
 
         const file = formData.get("video");
@@ -599,7 +677,7 @@ export default {
       }
 
       // JSON-based PIN-protected delete (supports both action=delete_video and ?action=delete_video)
-      if ((payload && payload.action === "delete_video") || url.searchParams.get("action") === "delete_video") {
+      if ((payload && (payload.action === "delete_video" || payload.action === "delete_photo")) || url.searchParams.get("action") === "delete_video" || url.searchParams.get("action") === "delete_photo") {
         const providedPin =
           request.headers.get("X-Admin-Pin") ||
           url.searchParams.get("pin") ||
