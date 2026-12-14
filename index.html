@@ -4208,8 +4208,7 @@
               try {
                 const delRes = await deleteVideoFromTelegram(target);
                 if (!delRes.ok) {
-                  const errMsg = "⚠️ " + T("vidSaveFail") + (delRes.error ? "
-" + delRes.error : "");
+                  const errMsg = "⚠️ " + T("vidSaveFail") + (delRes.error ? "\n" + delRes.error : "");
                   delErrEl.textContent = errMsg;
                   delErrEl.classList.remove("hidden");
                   showUsmiToast(errMsg, "error");
@@ -4219,8 +4218,7 @@
                 if (state.playingVideoIndex === idx) state.playingVideoIndex = -1;
                 const dbRes = await saveVideosToDb();
                 if (!dbRes.ok) {
-                  const dbErr = "⚠️ " + T("vidSaveFail") + (dbRes.error ? "
-" + dbRes.error : "");
+                  const dbErr = "⚠️ " + T("vidSaveFail") + (dbRes.error ? "\n" + dbRes.error : "");
                   showUsmiToast(dbErr, "error");
                 }
                 renderVideos();
@@ -4282,8 +4280,7 @@
             if (!okMime && !okExt && !isGenericPicker) {
               const badInfo = f.name + (f.type ? " (" + f.type + ")" : "");
               fileIn.value = "";
-              setUploadStatus("⚠️ " + T("vidNotVideo") + "
-" + badInfo, "error");
+              setUploadStatus("⚠️ " + T("vidNotVideo") + "\n" + badInfo, "error");
             } else {
               setUploadStatus("🎬 " + (f.name || "video") + " (" + formatMb(f.size || 0) + ")", "");
             }
@@ -4311,8 +4308,7 @@
               const cleanTitle = titleIn.value.trim() || T("vidReel");
               const upRes = await uploadVideoToTelegram(prepared, cleanTitle);
               if (!upRes.ok || !upRes.video) {
-                setUploadStatus("⚠️ " + T("vidSaveFail") + "
-" + (upRes.error || "Unknown upload error"), "error");
+                setUploadStatus("⚠️ " + T("vidSaveFail") + "\n" + (upRes.error || "Unknown upload error"), "error");
               } else {
                 if (state.dbVideos === null) {
                   await syncVideos();
@@ -4323,8 +4319,7 @@
                 if (!dbRes.ok) {
                   state.dbVideos.pop();
                   setUploadStatus(
-                    "⚠️ Telegram OK, but database save failed:
-" + (dbRes.error || "Firebase write error"),
+                    "⚠️ Telegram OK, but database save failed:\n" + (dbRes.error || "Firebase write error"),
                     "error"
                   );
                 } else {
@@ -4343,8 +4338,7 @@
                 const sz = rawMsg.split(":")[1] || "";
                 setUploadStatus("⚠️ " + T("vidTooLarge") + (sz ? " (" + sz + ")" : ""), "error");
               } else {
-                setUploadStatus("⚠️ " + T("vidSaveFail") + "
-" + rawMsg, "error");
+                setUploadStatus("⚠️ " + T("vidSaveFail") + "\n" + rawMsg, "error");
               }
             } finally {
               btn.disabled = false;
