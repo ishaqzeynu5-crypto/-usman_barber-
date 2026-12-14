@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#080706">
   <title>USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ</title>
-  <meta name="description" content="ኡስማን የወንዶች ፀጉር ቤት — የፀጉር ቁረጣ እና የጺም አገልግሎት በኦንላይን ቀጠሮ። ቀን እና ሰዓት ይምረጡ፣ በ Telegram ይላኩ። Usman Men's Barber — book your haircut online.">
+  <meta name="description" content="ኡስማን የወንዶች ፀጉር ቤት — የፀጉር ቁርጥ እና የጺም አገልግሎት በኦንላይን ቀጠሮ። ቀን እና ሰዓት ይምረጡ፣ በ Telegram ይላኩ። Usman Men's Barber — book your haircut online.">
   <meta name="keywords" content="ኡስማን, ፀጉር ቤት, barber, haircut, ቀጠሮ, Ethiopia, Addis Ababa, Lomi Meda">
   <link rel="canonical" href="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
   <meta property="og:title" content="USMI BARBER — ኡስማን የወንዶች ፀጉር ቤት | ቀጠሮ">
-  <meta property="og:description" content="የፀጉር ቁረጣ እና የጺም አገልግሎት — ቀን እና ሰዓት በኦንላይን ይያዙ።">
+  <meta property="og:description" content="የፀጉር ቁርጥ እና የጺም አገልግሎት — ቀን እና ሰዓት በኦንላይን ይያዙ።">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ishaqzeynu5-crypto.github.io/-usman_barber-/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,13 +70,13 @@
       ],
       gallery: [
         { e: "💇‍♂️", n: "ፌድ (Fade)", ne: "Fade" },
-        { e: "✂️", n: "ክላሲክ ቁረጣ", ne: "Classic Cut" },
+        { e: "✂️", n: "ክላሲክ የፀጉር ቁርጥ", ne: "Classic Cut" },
         { e: "🪒", n: "የፂም ዲዛይን", ne: "Beard Design" },
-        { e: "👦", n: "የልጆች ቁረጣ", ne: "Kids Cut" },
+        { e: "👦", n: "የልጆች የፀጉር ቁርጥ", ne: "Kids Cut" },
         // እውነተኛ ፎቶ ለማስገባት፦ { img: "https://...", n: "የቅጡ ስም", ne: "Style Name" },
       ],
       videos: [
-        { title: "ዘመናዊ ፌድ ቁረጣ", titleEn: "Modern Fade Cut", duration: "0:30", thumb: "", url: "" },
+        { title: "ዘመናዊ ፌድ የፀጉር ቁርጥ", titleEn: "Modern Fade Cut", duration: "0:30", thumb: "", url: "" },
         { title: "የፂም ዲዛይን እና ቅርጽ", titleEn: "Beard Styling & Lineup", duration: "0:25", thumb: "", url: "" },
         { title: "የሱቅ ልምድ — USMI BARBER", titleEn: "Inside USMI BARBER", duration: "0:20", thumb: "", url: "" },
         // ቪዲዮ ለመጨመር url ላይ የYouTube, TikTok ወይም MP4 ሊንክ ያስገቡ፦
@@ -87,8 +87,8 @@
 
       // አገልግሎቶችን ለመጨመር ወይም ለማጥፋት ከታች ያለውን ዝርዝር ይቀይሩ (የቆይታ ጊዜ በደቂቃ)፦
       services: [
-        { i: "✂️", n: "ፀጉር", ne: "Haircut", p: 0, d: 45 },
-        { i: "💈", n: "ፀጉር እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
+        { i: "✂️", n: "የፀጉር ቁርጥ", ne: "Haircut", p: 0, d: 45 },
+        { i: "💈", n: "የፀጉር ቁርጥ እና ፂም", ne: "Haircut & Beard", p: 0, d: 60 },
         { i: "🧴", n: "ሻምፖ", ne: "Shampoo", p: 0, d: 20 },
         { i: "♨️", n: "እስቲም", ne: "Steam", p: 0, d: 30 },
       ],
@@ -1355,6 +1355,97 @@
       margin-top: 2px;
     }
 
+    .barber-card-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .barber-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .barber-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .barber-chip-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid var(--gold-border);
+      flex-shrink: 0;
+    }
+
+    .barber-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .barber-admin-card {
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--gold-border);
+      background: var(--surface);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .barber-edit-panel {
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .barber-admin-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .barber-photo-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 1.5px solid var(--gold-border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .barber-admin-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .barber-admin-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .about-card {
       position: relative;
       background: var(--surface);
@@ -1894,18 +1985,18 @@
 
     <!-- Extra Sections: Why Choose Us / Gallery / Barbers / About / Contact / FAQ / Social -->
     <div id="extraSections">
-      <section class="section" id="secWhy">
-        <div class="section-head"><h2 class="section-title"><span>👑</span><span data-t="secWhy">ለምን እኛን ይመርጣሉ?</span></h2></div>
+      <section class="section" id="secWhy" lang="en">
+        <div class="section-head"><h2 class="section-title"><span>👑</span><span>Why Choose Us?</span></h2></div>
         <div class="info-grid">
-          <div class="why-card"><div class="w-emoji">💈</div><div class="w-title" data-t="why1t">ዘመናዊ ቅጦች</div><div class="w-text" data-t="why1x">የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች</div></div>
-          <div class="why-card"><div class="w-emoji">👑</div><div class="w-title" data-t="why2t">የቅንጦት ልምድ</div><div class="w-text" data-t="why2x">ምቹ እና ንጹሕ የሱቅ አካባቢ</div></div>
-          <div class="why-card"><div class="w-emoji">⭐</div><div class="w-title" data-t="why3t">ምርጥ አገልግሎት</div><div class="w-text" data-t="why3x">በጥንቃቄ እና በትክክለኛነት</div></div>
-          <div class="why-card"><div class="w-emoji">📅</div><div class="w-title" data-t="why4t">ቀላል ቀጠሮ</div><div class="w-text" data-t="why4x">በኦንላይን በሰከንዶች ውስጥ ይያዙ</div></div>
+          <div class="why-card"><div class="w-emoji">💈</div><div class="w-title">Modern Styles</div><div class="w-text">Latest fades &amp; hairstyles</div></div>
+          <div class="why-card"><div class="w-emoji">👑</div><div class="w-title">Luxury Experience</div><div class="w-text">Comfortable, clean shop</div></div>
+          <div class="why-card"><div class="w-emoji">⭐</div><div class="w-title">Premium Service</div><div class="w-text">Care &amp; precision in every cut</div></div>
+          <div class="why-card"><div class="w-emoji">📅</div><div class="w-title">Easy Booking</div><div class="w-text">Book online in seconds</div></div>
         </div>
       </section>
 
       <section class="section" id="secGallery">
-        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span data-t="secGallery">የቅጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
+        <div class="section-head"><h2 class="section-title"><span>🖼️</span><span data-t="secGallery">የፀጉር ቁርጥ ስብስብ — የሥራ ናሙናዎች</span></h2></div>
         <div class="info-grid" id="galleryGrid"></div>
       </section>
 
@@ -1923,7 +2014,7 @@
         <div class="section-head"><h2 class="section-title"><span>✂️</span><span data-t="secAbout">ስለ ኡስማን</span></h2></div>
         <div class="about-card">
           <p data-t="about1">USMI BARBER — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።</p>
-          <p data-t="about2">ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
+          <p data-t="about2">ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ የፀጉር ቁርጥ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።</p>
           <p data-t="about3">ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።</p>
         </div>
       </section>
@@ -2031,9 +2122,11 @@
         selectedSlot: null, // minutes from midnight
         name: "",
         phone: "",
-        barberChoice: "ማንም ይሁን",
-        barberChoiceLabel: "ማንም ይሁን",
+        barberChoice: (CFG.barbers && CFG.barbers[0] && CFG.barbers[0].n) ? CFG.barbers[0].n : "ኡስማን",
+        barberChoiceLabel: (CFG.barbers && CFG.barbers[0] && CFG.barbers[0].n) ? CFG.barbers[0].n : "ኡስማን",
         submittedMessage: "",
+        dbBarbers: null,
+        editingBarberIndex: -1,
         dbGallery: null,
         dbVideos: null,
         playingVideoIndex: -1,
@@ -2067,24 +2160,24 @@
         btnCall: ["📞 ደውል", "📞 Call"],
         btnCopy: ["መልዕክቱን ኮፒ አድርግ", "Copy the message"],
         btnNew: ["አዲስ ቀጠሮ", "New Appointment"],
-        secWhy: ["ለምን እኛን ይመርጣሉ?", "Why Choose Us?"],
-        secGallery: ["የቅጥ ስብስብ — የሥራ ናሙናዎች", "Haircut Collection — Our Work"],
+        secWhy: ["Why Choose Us?", "Why Choose Us?"],
+        secGallery: ["የፀጉር ቁርጥ ስብስብ — የሥራ ናሙናዎች", "Haircut Collection — Our Work"],
         secVideos: ["የቪዲዮ ናሙናዎች — የሥራችን ቪዲዮ", "Video Showcase — Cuts in Action"],
         secBarbers: ["ባርበሮቻችን", "Our Barbers"],
         secAbout: ["ስለ ኡስማን", "About Usman"],
         secContact: ["ያግኙን", "Contact Us"],
         secFaq: ["ተደጋጋሚ ጥያቄዎች", "FAQ"],
         secSocial: ["ይከተሉን", "Follow Us"],
-        why1t: ["ዘመናዊ ቅጦች", "Modern Styles"],
-        why1x: ["የቅርብ ጊዜ ፌድ እና የፀጉር ቅጦች", "Latest fades & hairstyles"],
-        why2t: ["የቅንጦት ልምድ", "Luxury Experience"],
-        why2x: ["ምቹ እና ንጹሕ የሱቅ አካባቢ", "Comfortable, clean shop"],
-        why3t: ["ምርጥ አገልግሎት", "Premium Service"],
-        why3x: ["በጥንቃቄ እና በትክክለኛነት", "Care & precision in every cut"],
-        why4t: ["ቀላል ቀጠሮ", "Easy Booking"],
-        why4x: ["በኦንላይን በሰከንዶች ውስጥ ይያዙ", "Book online in seconds"],
+        why1t: ["Modern Styles", "Modern Styles"],
+        why1x: ["Latest fades & hairstyles", "Latest fades & hairstyles"],
+        why2t: ["Luxury Experience", "Luxury Experience"],
+        why2x: ["Comfortable, clean shop", "Comfortable, clean shop"],
+        why3t: ["Premium Service", "Premium Service"],
+        why3x: ["Care & precision in every cut", "Care & precision in every cut"],
+        why4t: ["Easy Booking", "Easy Booking"],
+        why4x: ["Book online in seconds", "Book online in seconds"],
         about1: ["USMI BARBER — በሎሚ ሜዳ የሚገኝ የወንዶች የፀጉር እና የጥራት አገልግሎት ቤት።", "USMI BARBER — a men's haircut and grooming shop at Lomi Meda."],
-        about2: ["ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ ቁረጣ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።", "Usman serves every client with care and precision — modern fades, classic cuts, beard design and full grooming."],
+        about2: ["ኡስማን ለእያንዳንዱ ደንበኛ በትኩረት እና በትክክለኛነት አገልግሎት ይሰጣል — ዘመናዊ ፌድ፣ ክላሲክ የፀጉር ቁርጥ፣ የፂም ዲዛይን እና ሙሉ የጥራት እንክብካቤ።", "Usman serves every client with care and precision — modern fades, classic cuts, beard design and full grooming."],
         about3: ["ዓላማችን ቀላል ነው፦ እያንዳንዱ ደንበኛ በራስ መተማመን እና በጥሩ ስሜት ሆኖ እንዲወጣ።", "Our goal is simple: every client leaves confident and feeling great."],
         faq1q: ["ያለ ቀጠሮ መምጣት ይቻላል?", "Can I walk in without an appointment?"],
         faq1a: ["አዎ፣ ክፍት ሰዓት ካለ እንቀበላለን። ግን ሰዓትዎን ለማረጋገጥ አስቀድመው ቀጠሮ ቢይዙ ይመረጣል።", "Yes, if a slot is open. But booking ahead is best to secure your time."],
@@ -2136,15 +2229,26 @@
         tPhone: ["ስልክ", "Phone"],
         copied: ["መልዕክቱ ተኮፒቷል!", "Message copied!"],
         copyManual: ["ከታች ያለውን መልዕክት ይቅዱ፦", "Copy the message below:"],
-        anyone: ["ማንም ይሁን", "Anyone"],
+        barberAdd: ["➕ አዲስ ባርበር ጨምር", "➕ Add New Barber"],
+        barberNamePh: ["የባርበር ስም (ለምሳሌ፦ ኡስማን)", "Barber name (e.g. Usman)"],
+        barberRolePh: ["ኃላፊነት (አማራጭ — ለምሳሌ፦ ባርበር)", "Role (optional — e.g. Barber)"],
+        barberEditBtn: ["✏️ አስተካክል", "✏️ Edit"],
+        barberSaveBtn: ["💾 አስቀምጥ", "💾 Save"],
+        barberCancelBtn: ["ተመለስ", "Cancel"],
+        barberNameReq: ["እባክዎ የባርበር ስም ያስገቡ", "Please enter the barber's name"],
+        barberPhotoUploading: ["⏳ ፎቶ በመጫን ላይ...", "⏳ Uploading photo..."],
+        barberSaving: ["⏳ በማስቀመጥ ላይ...", "⏳ Saving barber..."],
+        barberSavedOk: ["✅ የባርበር መረጃ ተቀምጧል!", "✅ Barber saved!"],
+        barberSaveFail: ["ማስቀመጥ አልተቻለም", "Failed to save barber"],
+        barberNotImage: ["እባክዎ የፎቶ ፋይል (image/*) ብቻ ይምረጡ", "Please select an image file only"],
         galAdd: ["አዲስ ናሙና ጨምር", "Add New Sample"],
-        galName: ["የቅጡ ስም", "Style name"],
+        galName: ["የፀጉር ቁርጥ ስም", "Haircut style name"],
         galAddBtn: ["ጨምር", "Add"],
         galDel: ["አስወግድ", "Delete"],
         galAlert: ["መጀመሪያ ፎቶ ይምረጡ", "Choose a photo first"],
         galSample: ["ናሙና", "Sample"],
         vidPlay: ["ቪዲዮ ይመልከቱ", "Watch Video"],
-        vidBookStyle: ["✂️ ይህን ቅጥ ይያዙ", "✂️ Book This Style"],
+        vidBookStyle: ["✂️ ይህን የፀጉር ቁርጥ ይያዙ", "✂️ Book This Style"],
         vidReel: ["ቪዲዮ", "REEL"],
         vidAdd: ["አዲስ ቪዲዮ ጨምር", "Add New Video"],
         vidTitlePh: ["የቪዲዮ ርዕስ", "Video title"],
@@ -3229,6 +3333,7 @@
           state.adminPinCode = enteredPin;
           try { sessionStorage.setItem("usman_barber_pin", enteredPin); } catch (e) {}
           closePinModal();
+          state.editingBarberIndex = -1;
           renderHeader();
           renderExtras();
           renderTimes();
@@ -3256,10 +3361,13 @@
           state.adminMode = false;
           state.adminPinCode = "";
           try { sessionStorage.removeItem("usman_barber_pin"); } catch (e) {}
+          state.editingBarberIndex = -1;
           renderHeader();
           renderTimes();
           renderGallery();
           renderVideos();
+          renderBarberProfiles();
+          renderBarberChips();
         } else {
           openPinModal();
         }
@@ -4356,28 +4464,632 @@
         }
       }
 
+      const BARBERS_CACHE_KEY = "usman_barber_barbers_cache_v1";
+
+      function getActiveBarbers() {
+        if (Array.isArray(state.dbBarbers) && state.dbBarbers.length > 0) {
+          return state.dbBarbers;
+        }
+        return CFG.barbers || [];
+      }
+
+      function resolveBarberPhotoUrl(b) {
+        if (!b) return "";
+        const rawImg = String(b.img || "").trim();
+        const fileId = String(b.file_id || "").trim();
+        const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+        if (fileId && WORKER_URL && WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") === -1) {
+          return WORKER_URL + sep + "action=stream&file_id=" + encodeURIComponent(fileId);
+        }
+        const m = rawImg.match(/[?&]file_id=([^&]+)/);
+        if (m && m[1] && WORKER_URL && WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") === -1) {
+          return WORKER_URL + sep + "action=stream&file_id=" + m[1];
+        }
+        return rawImg;
+      }
+
+      function sanitizeBarberForFirebase(b) {
+        const safeImg = (typeof b.img === "string" && b.img.length <= 240000) ? b.img : "";
+        return {
+          id: String(b.id || Date.now()),
+          n: String(b.n || "").trim().slice(0, 60),
+          ne: String(b.ne || b.n || "").trim().slice(0, 60),
+          r: String(b.r || "").trim().slice(0, 60),
+          re: String(b.re || b.r || "").trim().slice(0, 60),
+          e: String(b.e || "💈").slice(0, 8),
+          img: safeImg,
+          file_id: String(b.file_id || "").trim(),
+          message_id: String(b.message_id || "").trim()
+        };
+      }
+
+      function saveLocalBarbersCache(list) {
+        try {
+          if (!Array.isArray(list)) return;
+          localStorage.setItem(BARBERS_CACHE_KEY, JSON.stringify(list.map(sanitizeBarberForFirebase)));
+        } catch (e) {}
+      }
+
+      function loadLocalBarbersCache() {
+        try {
+          const raw = localStorage.getItem(BARBERS_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(function (b) { return b && b.n; });
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function syncBarbers() {
+        const base = cleanDbBase();
+        if (!base) {
+          const cached = loadLocalBarbersCache();
+          if (cached && cached.length > 0 && state.dbBarbers === null) {
+            state.dbBarbers = cached;
+            renderBarberProfiles();
+            renderBarberChips();
+          }
+          return false;
+        }
+        try {
+          const res = await fetch(base + "/barbers.json", { method: "GET", cache: "no-store" });
+          if (!res.ok) {
+            const cached = loadLocalBarbersCache();
+            if (cached && cached.length > 0 && state.dbBarbers === null) {
+              state.dbBarbers = cached;
+              renderBarberProfiles();
+              renderBarberChips();
+            }
+            return false;
+          }
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const list = data.filter(function (b) { return b && b.n; });
+            if (list.length > 0) {
+              state.dbBarbers = list;
+              saveLocalBarbersCache(list);
+              renderBarberProfiles();
+              renderBarberChips();
+            }
+            return true;
+          }
+          if (data && typeof data === "object") {
+            const list = Object.values(data).filter(function (b) { return b && b.n; });
+            if (list.length > 0) {
+              state.dbBarbers = list;
+              saveLocalBarbersCache(list);
+              renderBarberProfiles();
+              renderBarberChips();
+            }
+            return true;
+          }
+          return false;
+        } catch (err) {
+          const cached = loadLocalBarbersCache();
+          if (cached && cached.length > 0 && state.dbBarbers === null) {
+            state.dbBarbers = cached;
+            renderBarberProfiles();
+            renderBarberChips();
+          }
+          return false;
+        }
+      }
+
+      async function saveBarbersToDb() {
+        const base = cleanDbBase();
+        const cleanList = (state.dbBarbers || []).map(sanitizeBarberForFirebase);
+        saveLocalBarbersCache(cleanList);
+        if (!base) return { ok: false, error: "Firebase dbUrl not configured" };
+        try {
+          const res = await fetch(base + "/barbers.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanList)
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(function () { return ""; });
+            return { ok: false, error: "Firebase HTTP " + res.status + (errTxt ? ": " + errTxt.slice(0, 140) : "") };
+          }
+          state.dbBarbers = cleanList;
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: "Firebase network error: " + (err && err.message ? err.message : "offline") };
+        }
+      }
+
+      function prepareBarberPhotoDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          if (!file || typeof file.size !== "number" || file.size <= 0) {
+            reject(new Error("EMPTY_FILE"));
+            return;
+          }
+          const okMime = Boolean(file.type && /^image\//i.test(file.type));
+          const okExt = Boolean(file.name && /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name));
+          if (!okMime && !okExt) {
+            reject(new Error("NOT_IMAGE"));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error("Failed to read photo file")); };
+          reader.onload = function () {
+            const img = new Image();
+            img.onerror = function () { reject(new Error("Invalid or unsupported image")); };
+            img.onload = function () {
+              const maxDim = 640;
+              const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+              const cv = document.createElement("canvas");
+              cv.width = Math.max(1, Math.round((img.width || 320) * scale));
+              cv.height = Math.max(1, Math.round((img.height || 320) * scale));
+              cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+              const dataUrl = cv.toDataURL("image/jpeg", 0.84);
+              cv.toBlob(function (blob) {
+                resolve({ blob: blob, dataUrl: dataUrl });
+              }, "image/jpeg", 0.84);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadBarberPhoto(file, barberName) {
+        const prepared = await prepareBarberPhotoDataUrl(file);
+        const pinCode = getActiveAdminPin();
+        if (prepared.blob && pinCode && WORKER_URL && WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") === -1) {
+          try {
+            const fd = new FormData();
+            fd.append("photo", prepared.blob, "barber.jpg");
+            fd.append("name", barberName || "Barber");
+            fd.append("pin", pinCode);
+            const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+            const targetUrl = WORKER_URL + sep + "pin=" + encodeURIComponent(pinCode);
+            const res = await fetch(targetUrl, {
+              method: "POST",
+              headers: { "X-Admin-Pin": pinCode },
+              body: fd
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (res.ok && data && data.ok && data.photo && data.photo.url) {
+              return {
+                img: data.photo.url,
+                file_id: data.photo.file_id || "",
+                message_id: data.photo.message_id || ""
+              };
+            }
+          } catch (workerErr) {
+            console.warn("[USMI Barber Photo] Worker photo upload fallback to embedded JPEG:", workerErr);
+          }
+        }
+        return {
+          img: prepared.dataUrl,
+          file_id: "",
+          message_id: ""
+        };
+      }
+
       function renderBarberChips() {
         const wrap = document.getElementById("barberChips");
         if (!wrap) return;
         wrap.replaceChildren();
-        const options = CFG.barbers.map(function (b) { return { am: b.n, en: b.ne || b.n }; }).concat([{ am: "ማንም ይሁን", en: "Anyone" }]);
-        options.forEach(function (opt) {
-          const label = lang === "en" ? opt.en : opt.am;
-          const isSelected = state.barberChoice === opt.am;
+        const barbers = getActiveBarbers();
+        if (barbers.length === 0) return;
+
+        const hasMatch = barbers.some(function (b) { return b.n === state.barberChoice; });
+        if (!hasMatch) {
+          state.barberChoice = barbers[0].n;
+        }
+
+        barbers.forEach(function (b) {
+          const label = lang === "en" ? (b.ne || b.n) : b.n;
+          const isSelected = state.barberChoice === b.n;
           if (isSelected) {
             state.barberChoiceLabel = label;
           }
           const chip = document.createElement("button");
           chip.type = "button";
           chip.className = "barber-chip" + (isSelected ? " selected" : "");
-          chip.textContent = label;
+
+          const photoSrc = resolveBarberPhotoUrl(b);
+          if (photoSrc) {
+            const av = document.createElement("img");
+            av.className = "barber-chip-avatar";
+            av.src = photoSrc;
+            av.alt = label;
+            av.onerror = function () { this.style.display = "none"; };
+            chip.appendChild(av);
+          }
+
+          const span = document.createElement("span");
+          span.textContent = label;
+          chip.appendChild(span);
+
           chip.addEventListener("click", function () {
-            state.barberChoice = opt.am;
+            state.barberChoice = b.n;
             state.barberChoiceLabel = label;
             renderBarberChips();
           });
           wrap.appendChild(chip);
         });
+      }
+
+      function createBarberAvatarEl(b) {
+        const photoSrc = resolveBarberPhotoUrl(b);
+        if (photoSrc) {
+          const im = document.createElement("img");
+          im.className = "b-photo";
+          im.src = photoSrc;
+          im.alt = b.n || "";
+          im.loading = "lazy";
+          im.onerror = function () {
+            const fallback = document.createElement("span");
+            fallback.className = "b-emoji";
+            fallback.textContent = b.e || "💈";
+            if (im.parentNode) im.parentNode.replaceChild(fallback, im);
+          };
+          return im;
+        }
+        const em = document.createElement("span");
+        em.className = "b-emoji";
+        em.textContent = b.e || "💈";
+        return em;
+      }
+
+      function ensureEditableBarbersList() {
+        if (!Array.isArray(state.dbBarbers) || state.dbBarbers.length === 0) {
+          state.dbBarbers = (CFG.barbers || []).map(function (b, i) {
+            return sanitizeBarberForFirebase(Object.assign({ id: "cfg_" + i }, b));
+          });
+        }
+      }
+
+      function renderBarberProfiles(bannerMsg, bannerKind) {
+        const prof = document.getElementById("barberProfiles");
+        if (!prof) return;
+        prof.replaceChildren();
+        const barbers = getActiveBarbers();
+
+        barbers.forEach(function (b, idx) {
+          const card = document.createElement("div");
+          card.className = "barber-card";
+          card.style.flexDirection = "column";
+          card.style.alignItems = "stretch";
+
+          const topRow = document.createElement("div");
+          topRow.className = "barber-card-main";
+
+          const av = createBarberAvatarEl(b);
+          const tx = document.createElement("div");
+          tx.className = "barber-card-info";
+
+          const nm = document.createElement("div");
+          nm.className = "b-name";
+          nm.textContent = lang === "en" ? (b.ne || b.n) : b.n;
+
+          const rl = document.createElement("div");
+          rl.className = "b-role";
+          rl.textContent = lang === "en" ? (b.re || b.r || "") : (b.r || "");
+
+          tx.appendChild(nm);
+          if (rl.textContent) tx.appendChild(rl);
+          topRow.appendChild(av);
+          topRow.appendChild(tx);
+
+          if (state.adminMode) {
+            const act = document.createElement("div");
+            act.className = "barber-card-actions";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "mini-btn";
+            editBtn.textContent = T("barberEditBtn");
+            editBtn.addEventListener("click", function () {
+              state.editingBarberIndex = (state.editingBarberIndex === idx) ? -1 : idx;
+              renderBarberProfiles();
+            });
+            act.appendChild(editBtn);
+
+            if (barbers.length > 1) {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "mini-btn danger";
+              delBtn.textContent = T("galDel");
+              delBtn.addEventListener("click", async function () {
+                delBtn.disabled = true;
+                ensureEditableBarbersList();
+                const removed = state.dbBarbers[idx];
+                state.dbBarbers.splice(idx, 1);
+                if (state.editingBarberIndex === idx) state.editingBarberIndex = -1;
+                const dbRes = await saveBarbersToDb();
+                if (!dbRes.ok) {
+                  showUsmiToast("⚠️ " + T("barberSaveFail") + "\n" + (dbRes.error || ""), "error");
+                } else {
+                  showUsmiToast(T("barberSavedOk"), "success");
+                }
+                if (removed && removed.message_id) {
+                  deleteVideoFromTelegram(removed).catch(function () {});
+                }
+                renderBarberProfiles();
+                renderBarberChips();
+              });
+              act.appendChild(delBtn);
+            }
+
+            topRow.appendChild(act);
+          }
+
+          card.appendChild(topRow);
+
+          if (state.adminMode && state.editingBarberIndex === idx) {
+            const editPanel = document.createElement("div");
+            editPanel.className = "barber-edit-panel";
+
+            const previewRow = document.createElement("div");
+            previewRow.className = "barber-admin-row";
+
+            const prevImg = document.createElement("img");
+            prevImg.className = "barber-photo-preview";
+            const existingSrc = resolveBarberPhotoUrl(b);
+            if (existingSrc) {
+              prevImg.src = existingSrc;
+            } else {
+              prevImg.style.display = "none";
+            }
+
+            const fileIn = document.createElement("input");
+            fileIn.type = "file";
+            fileIn.accept = "image/*";
+            fileIn.style.cssText = "flex:1;min-width:0;font-family:inherit;font-size:13px";
+            fileIn.addEventListener("change", function () {
+              const f = fileIn.files && fileIn.files[0];
+              if (!f) return;
+              prevImg.src = URL.createObjectURL(f);
+              prevImg.style.display = "block";
+            });
+
+            previewRow.appendChild(prevImg);
+            previewRow.appendChild(fileIn);
+
+            const nameIn = document.createElement("input");
+            nameIn.type = "text";
+            nameIn.className = "barber-admin-input";
+            nameIn.placeholder = T("barberNamePh");
+            nameIn.value = b.n || "";
+
+            const roleIn = document.createElement("input");
+            roleIn.type = "text";
+            roleIn.className = "barber-admin-input";
+            roleIn.placeholder = T("barberRolePh");
+            roleIn.value = b.r || "";
+
+            const editStatus = document.createElement("div");
+            editStatus.className = "video-upload-status";
+
+            const btnRow = document.createElement("div");
+            btnRow.className = "barber-admin-btns";
+
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "mini-btn";
+            saveBtn.textContent = T("barberSaveBtn");
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "mini-btn danger";
+            cancelBtn.textContent = T("barberCancelBtn");
+            cancelBtn.addEventListener("click", function () {
+              state.editingBarberIndex = -1;
+              renderBarberProfiles();
+            });
+
+            saveBtn.addEventListener("click", async function () {
+              const newName = nameIn.value.trim();
+              if (!newName) {
+                editStatus.className = "video-upload-status is-error";
+                editStatus.textContent = "⚠️ " + T("barberNameReq");
+                return;
+              }
+              const newRole = roleIn.value.trim();
+              saveBtn.disabled = true;
+              cancelBtn.disabled = true;
+              nameIn.disabled = true;
+              roleIn.disabled = true;
+              fileIn.disabled = true;
+
+              try {
+                ensureEditableBarbersList();
+                const current = Object.assign({}, state.dbBarbers[idx] || b);
+                const oldName = current.n;
+                current.n = newName;
+                current.ne = newName;
+                current.r = newRole;
+                current.re = newRole;
+
+                const pickedFile = fileIn.files && fileIn.files[0];
+                if (pickedFile) {
+                  editStatus.className = "video-upload-status";
+                  editStatus.textContent = T("barberPhotoUploading");
+                  const uploaded = await uploadBarberPhoto(pickedFile, newName);
+                  current.img = uploaded.img;
+                  current.file_id = uploaded.file_id;
+                  current.message_id = uploaded.message_id;
+                }
+
+                editStatus.className = "video-upload-status";
+                editStatus.textContent = T("barberSaving");
+                state.dbBarbers[idx] = sanitizeBarberForFirebase(current);
+                if (state.barberChoice === oldName) {
+                  state.barberChoice = newName;
+                  state.barberChoiceLabel = newName;
+                }
+                const dbRes = await saveBarbersToDb();
+                if (!dbRes.ok) {
+                  editStatus.className = "video-upload-status is-error";
+                  editStatus.textContent = "⚠️ " + T("barberSaveFail") + "\n" + (dbRes.error || "");
+                  showUsmiToast("⚠️ " + T("barberSaveFail"), "error");
+                } else {
+                  state.editingBarberIndex = -1;
+                  showUsmiToast(T("barberSavedOk"), "success");
+                  renderBarberProfiles();
+                  renderBarberChips();
+                }
+              } catch (err) {
+                const msg = (err && err.message === "NOT_IMAGE") ? T("barberNotImage") : (err && err.message ? err.message : "Error");
+                editStatus.className = "video-upload-status is-error";
+                editStatus.textContent = "⚠️ " + msg;
+              } finally {
+                saveBtn.disabled = false;
+                cancelBtn.disabled = false;
+                nameIn.disabled = false;
+                roleIn.disabled = false;
+                fileIn.disabled = false;
+              }
+            });
+
+            btnRow.appendChild(saveBtn);
+            btnRow.appendChild(cancelBtn);
+
+            editPanel.appendChild(previewRow);
+            editPanel.appendChild(nameIn);
+            editPanel.appendChild(roleIn);
+            editPanel.appendChild(editStatus);
+            editPanel.appendChild(btnRow);
+            card.appendChild(editPanel);
+          }
+
+          prof.appendChild(card);
+        });
+
+        if (state.adminMode) {
+          const addCard = document.createElement("div");
+          addCard.className = "barber-admin-card";
+
+          const addTitle = document.createElement("div");
+          addTitle.className = "g-name";
+          addTitle.textContent = T("barberAdd");
+
+          const previewRow = document.createElement("div");
+          previewRow.className = "barber-admin-row";
+
+          const prevImg = document.createElement("img");
+          prevImg.className = "barber-photo-preview";
+          prevImg.style.display = "none";
+
+          const fileIn = document.createElement("input");
+          fileIn.type = "file";
+          fileIn.accept = "image/*";
+          fileIn.style.cssText = "flex:1;min-width:0;font-family:inherit;font-size:13px";
+          fileIn.addEventListener("change", function () {
+            const f = fileIn.files && fileIn.files[0];
+            if (!f) {
+              prevImg.style.display = "none";
+              return;
+            }
+            const okMime = Boolean(f.type && /^image\//i.test(f.type));
+            const okExt = Boolean(f.name && /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
+            if (!okMime && !okExt) {
+              fileIn.value = "";
+              prevImg.style.display = "none";
+              setBarberStatus("⚠️ " + T("barberNotImage"), "error");
+              return;
+            }
+            prevImg.src = URL.createObjectURL(f);
+            prevImg.style.display = "block";
+            setBarberStatus("📸 " + (f.name || "photo"), "");
+          });
+
+          previewRow.appendChild(prevImg);
+          previewRow.appendChild(fileIn);
+
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.className = "barber-admin-input";
+          nameIn.placeholder = T("barberNamePh");
+
+          const roleIn = document.createElement("input");
+          roleIn.type = "text";
+          roleIn.className = "barber-admin-input";
+          roleIn.placeholder = T("barberRolePh");
+
+          const statusEl = document.createElement("div");
+          statusEl.className = "video-upload-status" +
+            (bannerKind === "error" ? " is-error" : (bannerKind === "success" ? " is-success" : ""));
+          if (bannerMsg) statusEl.textContent = bannerMsg;
+
+          function setBarberStatus(msg, kind) {
+            statusEl.textContent = msg || "";
+            statusEl.className = "video-upload-status" +
+              (kind === "error" ? " is-error" : (kind === "success" ? " is-success" : ""));
+            if (kind === "error" && msg) showUsmiToast(msg, "error");
+            else if (kind === "success" && msg) showUsmiToast(msg, "success");
+          }
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "mini-btn";
+          addBtn.textContent = T("galAddBtn");
+
+          addBtn.addEventListener("click", async function () {
+            const bName = nameIn.value.trim();
+            if (!bName) {
+              setBarberStatus("⚠️ " + T("barberNameReq"), "error");
+              return;
+            }
+            const bRole = roleIn.value.trim() || "ባርበር";
+            const pickedFile = fileIn.files && fileIn.files[0];
+
+            addBtn.disabled = true;
+            nameIn.disabled = true;
+            roleIn.disabled = true;
+            fileIn.disabled = true;
+
+            try {
+              let photoData = { img: "", file_id: "", message_id: "" };
+              if (pickedFile) {
+                setBarberStatus(T("barberPhotoUploading"), "");
+                photoData = await uploadBarberPhoto(pickedFile, bName);
+              }
+              setBarberStatus(T("barberSaving"), "");
+              ensureEditableBarbersList();
+              state.dbBarbers.push(sanitizeBarberForFirebase({
+                id: String(Date.now()),
+                n: bName,
+                ne: bName,
+                r: bRole,
+                re: bRole,
+                e: "💈",
+                img: photoData.img,
+                file_id: photoData.file_id,
+                message_id: photoData.message_id
+              }));
+              const dbRes = await saveBarbersToDb();
+              if (!dbRes.ok) {
+                state.dbBarbers.pop();
+                setBarberStatus("⚠️ " + T("barberSaveFail") + "\n" + (dbRes.error || ""), "error");
+              } else {
+                renderBarberProfiles(T("barberSavedOk"), "success");
+                renderBarberChips();
+              }
+            } catch (err) {
+              const msg = (err && err.message === "NOT_IMAGE") ? T("barberNotImage") : (err && err.message ? err.message : "Error");
+              setBarberStatus("⚠️ " + msg, "error");
+            } finally {
+              addBtn.disabled = false;
+              nameIn.disabled = false;
+              roleIn.disabled = false;
+              fileIn.disabled = false;
+            }
+          });
+
+          addCard.appendChild(addTitle);
+          addCard.appendChild(nameIn);
+          addCard.appendChild(roleIn);
+          addCard.appendChild(previewRow);
+          addCard.appendChild(statusEl);
+          addCard.appendChild(addBtn);
+          prof.appendChild(addCard);
+        }
       }
 
       function renderExtras() {
@@ -4393,30 +5105,7 @@
         }
         renderGallery();
         renderVideos();
-        const prof = document.getElementById("barberProfiles");
-        if (prof) {
-          prof.replaceChildren();
-          (CFG.barbers || []).forEach(function (b) {
-            const card = document.createElement("div");
-            card.className = "barber-card";
-            let em;
-            if (b.img) {
-              em = document.createElement("img");
-              em.className = "b-photo"; em.src = b.img; em.alt = b.n; em.loading = "lazy";
-            } else {
-              em = document.createElement("span");
-              em.className = "b-emoji"; em.textContent = b.e || "💈";
-            }
-            const tx = document.createElement("div");
-            const nm = document.createElement("div");
-            nm.className = "b-name"; nm.textContent = lang === "en" ? (b.ne || b.n) : b.n;
-            const rl = document.createElement("div");
-            rl.className = "b-role"; rl.textContent = lang === "en" ? (b.re || b.r || "") : (b.r || "");
-            tx.appendChild(nm); tx.appendChild(rl);
-            card.appendChild(em); card.appendChild(tx);
-            prof.appendChild(card);
-          });
-        }
+        renderBarberProfiles();
         const cleanPhone = (CFG.phone || "").replace(/\s+/g, "");
         const waDigits = (CFG.phone || "").replace(/\D/g, "");
         const displayPhone = cleanPhone.startsWith("+251") ? "0" + cleanPhone.slice(4) : cleanPhone;
@@ -4475,6 +5164,7 @@
       syncFromDb();
       syncGallery();
       syncVideos();
+      syncBarbers();
       if (lang === "en") applyLang();
     })();
   </script>
