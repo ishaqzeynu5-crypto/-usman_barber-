@@ -3149,6 +3149,7 @@
         if (verifyPin(enteredPin)) {
           state.adminMode = true;
           state.adminPinCode = enteredPin;
+          try { sessionStorage.setItem("usman_barber_pin", enteredPin); } catch (e) {}
           closePinModal();
           renderHeader();
           renderExtras();
@@ -3176,6 +3177,7 @@
         if (state.adminMode) {
           state.adminMode = false;
           state.adminPinCode = "";
+          try { sessionStorage.removeItem("usman_barber_pin"); } catch (e) {}
           renderHeader();
           renderTimes();
           renderGallery();
@@ -3382,25 +3384,81 @@
         return { type: "none", src: "", thumb: "" };
       }
 
+      function sanitizeVideoForFirebase(v) {
+        const safeThumb = (typeof v.thumb === "string" && v.thumb.length <= 140000) ? v.thumb : "";
+        return {
+          id: String(v.id || v.message_id || Date.now()),
+          message_id: String(v.message_id || v.id || ""),
+          file_id: String(v.file_id || ""),
+          title: String(v.title || "Haircut Video").slice(0, 100),
+          titleEn: String(v.titleEn || v.title || "Haircut Video").slice(0, 100),
+          duration: String(v.duration || "").slice(0, 20),
+          thumb: safeThumb,
+          url: String(v.url || "")
+        };
+      }
+
+      function resolveVideoStreamUrl(v) {
+        const rawUrl = String((v && v.url) || "").trim();
+        const fileId = String((v && v.file_id) || "").trim();
+        const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+        if (fileId && WORKER_URL && WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") === -1) {
+          return WORKER_URL + sep + "action=stream&file_id=" + encodeURIComponent(fileId);
+        }
+        const m = rawUrl.match(/[?&]file_id=([^&]+)/);
+        if (m && m[1] && WORKER_URL && WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") === -1) {
+          return WORKER_URL + sep + "action=stream&file_id=" + m[1];
+        }
+        return rawUrl;
+      }
+
       async function syncVideos() {
         const base = cleanDbBase();
-        if (!base) return;
+        if (!base) return false;
         try {
-          const res = await fetch(base + "/videos.json", { method: "GET" });
-          if (!res.ok) return;
+          const res = await fetch(base + "/videos.json", { method: "GET", cache: "no-store" });
+          if (!res.ok) return false;
           const data = await res.json();
+          if (data === null) {
+            state.dbVideos = [];
+            renderVideos();
+            return true;
+          }
           if (Array.isArray(data)) {
             state.dbVideos = data.filter(function (v) { return v && (v.url || v.file_id || v.title); });
             renderVideos();
-          } else if (data && typeof data === "object") {
+            return true;
+          }
+          if (data && typeof data === "object") {
             state.dbVideos = Object.values(data).filter(function (v) { return v && (v.url || v.file_id || v.title); });
             renderVideos();
+            return true;
           }
-        } catch (err) {}
+          return false;
+        } catch (err) {
+          return false;
+        }
       }
 
       async function saveVideosToDb() {
-        return await dbRequest("/videos.json", "PUT", state.dbVideos || []);
+        const base = cleanDbBase();
+        if (!base) return { ok: false, error: "Firebase dbUrl not configured" };
+        const cleanList = (state.dbVideos || []).map(sanitizeVideoForFirebase);
+        try {
+          const res = await fetch(base + "/videos.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanList)
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(function () { return ""; });
+            return { ok: false, error: "Firebase HTTP " + res.status + (errTxt ? ": " + errTxt.slice(0, 120) : "") };
+          }
+          state.dbVideos = cleanList;
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: "Firebase network error" };
+        }
       }
 
       function formatVideoDuration(sec) {
@@ -3409,15 +3467,6 @@
         const mins = Math.floor(total / 60);
         const secs = total % 60;
         return mins + ":" + pad2(secs);
-      }
-
-      function readBlobAsDataUrl(blob) {
-        return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
-          reader.onload = function () { resolve(reader.result); };
-          reader.onerror = function () { reject(new Error("Read failed")); };
-          reader.readAsDataURL(blob);
-        });
       }
 
       function extractVideoPoster(file) {
@@ -3458,13 +3507,13 @@
             try {
               const vw = vid.videoWidth || 480;
               const vh = vid.videoHeight || 720;
-              const maxDim = 480;
+              const maxDim = 420;
               const scale = Math.min(1, maxDim / Math.max(vw, vh));
               const cv = document.createElement("canvas");
               cv.width = Math.max(1, Math.round(vw * scale));
               cv.height = Math.max(1, Math.round(vh * scale));
               cv.getContext("2d").drawImage(vid, 0, 0, cv.width, cv.height);
-              const poster = cv.toDataURL("image/jpeg", 0.78);
+              const poster = cv.toDataURL("image/jpeg", 0.72);
               finish(poster, formatVideoDuration(vid.duration), vw, vh);
             } catch (e) {
               finish("", formatVideoDuration(vid.duration), vid.videoWidth, vid.videoHeight);
@@ -3611,7 +3660,6 @@
             }
 
             vid.play().then(beginCapture).catch(function () {
-              // Mobile Safari / Chrome fallback when unmuted autoplay is blocked after async metadata read
               vid.muted = true;
               vid.play().then(beginCapture).catch(function (err2) {
                 stopRecording();
@@ -3677,27 +3725,43 @@
         };
       }
 
+      function getActiveAdminPin() {
+        if (state.adminPinCode) return String(state.adminPinCode).trim();
+        try {
+          const saved = sessionStorage.getItem("usman_barber_pin") || "";
+          if (saved) {
+            state.adminPinCode = saved;
+            return saved;
+          }
+        } catch (e) {}
+        return "";
+      }
+
       async function uploadVideoToTelegram(prepared, titleText) {
         if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
           return { ok: false, error: "Worker URL not configured" };
         }
+        const pinCode = getActiveAdminPin();
         const fd = new FormData();
         fd.append("video", prepared.blob, prepared.fileName || "video.mp4");
         fd.append("title", titleText || "Haircut Video");
         fd.append("duration", prepared.duration || "");
         fd.append("thumb", prepared.thumb || "");
-        if (state.adminPinCode) {
-          fd.append("pin", state.adminPinCode);
+        if (pinCode) {
+          fd.append("pin", pinCode);
         }
 
         const headers = {};
-        if (state.adminPinCode) {
-          headers["X-Admin-Pin"] = state.adminPinCode;
+        if (pinCode) {
+          headers["X-Admin-Pin"] = pinCode;
         }
+
+        const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
+        const targetUrl = pinCode ? (WORKER_URL + sep + "pin=" + encodeURIComponent(pinCode)) : WORKER_URL;
 
         let res;
         try {
-          res = await fetch(WORKER_URL, {
+          res = await fetch(targetUrl, {
             method: "POST",
             headers: headers,
             body: fd
@@ -3716,26 +3780,50 @@
         if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
           return { ok: false, error: "Worker URL not configured" };
         }
+        const pinCode = getActiveAdminPin();
         const msgId = videoItem && (videoItem.message_id || videoItem.id) ? String(videoItem.message_id || videoItem.id) : "";
         const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
         const headers = {};
-        if (state.adminPinCode) {
-          headers["X-Admin-Pin"] = state.adminPinCode;
+        if (pinCode) {
+          headers["X-Admin-Pin"] = pinCode;
         }
+        const delUrl = WORKER_URL + sep + "action=delete_video&message_id=" + encodeURIComponent(msgId) +
+          (pinCode ? "&pin=" + encodeURIComponent(pinCode) : "");
+
         try {
-          const res = await fetch(
-            WORKER_URL + sep + "action=delete_video&message_id=" + encodeURIComponent(msgId),
-            {
-              method: "DELETE",
-              headers: headers
-            }
-          );
+          const res = await fetch(delUrl, {
+            method: "DELETE",
+            headers: headers
+          });
           const data = await res.json().catch(function () { return {}; });
-          if (!res.ok || !data || !data.ok) {
-            return { ok: false, error: (data && data.error) || ("Worker HTTP " + res.status) };
+          if (res.ok && data && data.ok) {
+            return { ok: true };
+          }
+          if (res.status === 401) {
+            return { ok: false, error: (data && data.error) || "Unauthorized PIN" };
+          }
+        } catch (netErr) {
+          // Fallback to POST JSON delete if DELETE method is blocked by proxy/browser
+        }
+
+        try {
+          const fallbackHeaders = { "Content-Type": "application/json" };
+          if (pinCode) fallbackHeaders["X-Admin-Pin"] = pinCode;
+          const res2 = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: fallbackHeaders,
+            body: JSON.stringify({
+              action: "delete_video",
+              message_id: msgId,
+              pin: pinCode
+            })
+          });
+          const data2 = await res2.json().catch(function () { return {}; });
+          if (!res2.ok || !data2 || !data2.ok) {
+            return { ok: false, error: (data2 && data2.error) || ("Worker HTTP " + res2.status) };
           }
           return { ok: true };
-        } catch (netErr) {
+        } catch (netErr2) {
           return { ok: false, error: "Network/CORS error calling Worker" };
         }
       }
@@ -3748,8 +3836,10 @@
         const items = fromDb ? state.dbVideos : (CFG.videos || []);
 
         items.forEach(function (v, idx) {
-          const parsed = parseVideoSource(v.url);
-          const isPlaying = state.playingVideoIndex === idx && (parsed.type === "iframe" || parsed.type === "video");
+          const resolvedSrc = resolveVideoStreamUrl(v);
+          const parsed = parseVideoSource(resolvedSrc || v.url);
+          const isDirectStream = parsed.type === "video" || /^tg:\/\//i.test(String(v.url || "")) || Boolean(v.file_id);
+          const isPlaying = state.playingVideoIndex === idx && (parsed.type === "iframe" || isDirectStream);
 
           const card = document.createElement("div");
           card.className = "video-card" + (isPlaying ? " playing" : "");
@@ -3757,12 +3847,13 @@
           const stage = document.createElement("div");
           stage.className = "video-stage";
 
-          if (isPlaying && (parsed.type === "video" || /^tg:\/\//i.test(String(v.url || "")))) {
+          if (isPlaying && isDirectStream) {
             const vid = document.createElement("video");
             vid.className = "video-embed";
-            vid.src = (/^tg:\/\//i.test(String(v.url || "")) || (!parsed.src && v.file_id)) ? (WORKER_URL + (WORKER_URL.indexOf("?") === -1 ? "?" : "&") + "action=stream&file_id=" + encodeURIComponent(v.file_id || "")) : parsed.src;
+            vid.src = resolvedSrc;
             vid.controls = true;
             vid.playsInline = true;
+            vid.preload = "metadata";
             vid.autoplay = true;
             if (v.thumb) vid.poster = v.thumb;
             stage.appendChild(vid);
@@ -3832,7 +3923,7 @@
             stage.appendChild(playBtn);
 
             stage.addEventListener("click", function () {
-              if (parsed.type === "video" || parsed.type === "iframe") {
+              if (isDirectStream || parsed.type === "iframe") {
                 state.playingVideoIndex = idx;
                 renderVideos();
               } else if (parsed.type === "link") {
@@ -3855,7 +3946,7 @@
 
           const hint = document.createElement("div");
           hint.className = "video-hint-text";
-          hint.textContent = parsed.type !== "none" ? T("vidPlay") : T("vidBookStyle");
+          hint.textContent = (isDirectStream || parsed.type !== "none") ? T("vidPlay") : T("vidBookStyle");
           cap.appendChild(hint);
 
           if (state.adminMode && fromDb) {
@@ -3875,7 +3966,10 @@
                 }
                 state.dbVideos.splice(idx, 1);
                 if (state.playingVideoIndex === idx) state.playingVideoIndex = -1;
-                await saveVideosToDb();
+                const dbRes = await saveVideosToDb();
+                if (!dbRes.ok) {
+                  alert(T("vidSaveFail") + (dbRes.error ? "\n(" + dbRes.error + ")" : ""));
+                }
                 renderVideos();
               } finally {
                 del.disabled = false;
@@ -3946,13 +4040,16 @@
                 statusEl.textContent = "";
                 alert(T("vidSaveFail") + (upRes.error ? "\n(" + upRes.error + ")" : ""));
               } else {
+                if (state.dbVideos === null) {
+                  await syncVideos();
+                }
                 if (!state.dbVideos) state.dbVideos = [];
                 state.dbVideos.push(upRes.video);
-                const saved = await saveVideosToDb();
-                if (!saved) {
+                const dbRes = await saveVideosToDb();
+                if (!dbRes.ok) {
                   state.dbVideos.pop();
                   statusEl.textContent = "";
-                  alert(T("vidSaveFail") + "\n(Firebase /videos.json write failed)");
+                  alert(T("vidSaveFail") + (dbRes.error ? "\n(" + dbRes.error + ")" : ""));
                 } else {
                   renderVideos();
                 }
