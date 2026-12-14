@@ -11,9 +11,12 @@ const RATE_LIMIT_MAX = 3;          // Max 3 bookings per IP
 const RATE_LIMIT_WINDOW_SEC = 600; // Per 10 minutes
 const DEDUP_WINDOW_SEC = 600;      // Block duplicate submissions for 10 minutes
 const FILE_PATH_CACHE_TTL = 2700;  // 45 minutes (Telegram file_path stays valid >= 1 hour)
+const VIDEO_BLOB_CACHE_TTL = 3600; // 1 hour edge cache for fast Range/206 seeking
 
-function corsHeaders(origin) {
-  const allowOrigin = origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : ALLOWED_ORIGIN;
+function corsHeaders(origin, allowAnyOrigin = false) {
+  const allowOrigin = allowAnyOrigin
+    ? "*"
+    : (origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : ALLOWED_ORIGIN);
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, HEAD, POST, DELETE, OPTIONS",
@@ -24,12 +27,12 @@ function corsHeaders(origin) {
   };
 }
 
-function json(body, status, origin) {
+function json(body, status, origin, allowAnyOrigin = false) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      ...corsHeaders(origin)
+      ...corsHeaders(origin, allowAnyOrigin)
     }
   });
 }
@@ -54,11 +57,16 @@ async function sha256Hex(text) {
 async function verifyAdminPin(pin, env) {
   const candidate = String(pin || "").trim();
   if (!candidate) return false;
+  const candidateHash = await sha256Hex(candidate);
+
   if (env.ADMIN_PIN && String(env.ADMIN_PIN).trim() !== "") {
-    return candidate === String(env.ADMIN_PIN).trim();
+    const configured = String(env.ADMIN_PIN).trim();
+    if (candidate === configured) return true;
+    if (candidateHash === configured.toLowerCase()) return true;
+    return false;
   }
-  const hashed = await sha256Hex(candidate);
-  return hashed === DEFAULT_ADMIN_PIN_HASH;
+
+  return candidateHash === DEFAULT_ADMIN_PIN_HASH;
 }
 
 function buildSafeStreamUrl(requestUrl, fileId) {
@@ -66,13 +74,18 @@ function buildSafeStreamUrl(requestUrl, fileId) {
   return `${u.origin}${u.pathname}?action=stream&file_id=${encodeURIComponent(fileId)}`;
 }
 
-async function resolveTelegramFilePath(fileId, botToken, ctx) {
+async function resolveTelegramFilePath(fileId, botToken, ctx, bypassCache = false) {
   const cache = caches.default;
   const cacheReq = new Request(`https://usmi-barber-tgfile.internal/${encodeURIComponent(fileId)}`);
-  const hit = await cache.match(cacheReq);
-  if (hit) {
-    const cachedPath = await hit.text().catch(() => "");
-    if (cachedPath) return { ok: true, filePath: cachedPath };
+
+  if (bypassCache) {
+    await cache.delete(cacheReq).catch(() => {});
+  } else {
+    const hit = await cache.match(cacheReq);
+    if (hit) {
+      const cachedPath = await hit.text().catch(() => "");
+      if (cachedPath) return { ok: true, filePath: cachedPath, fromCache: true };
+    }
   }
 
   const fileRes = await fetch(
@@ -97,7 +110,201 @@ async function resolveTelegramFilePath(fileId, botToken, ctx) {
       )
     );
   }
-  return { ok: true, filePath };
+  return { ok: true, filePath, fromCache: false };
+}
+
+function parseByteRange(rangeHeader, totalBytes) {
+  if (!rangeHeader || typeof rangeHeader !== "string") return null;
+  const m = rangeHeader.trim().match(/^bytes=(\d*)-(\d*)$/i);
+  if (!m) return { invalid: true };
+  const startStr = m[1];
+  const endStr = m[2];
+  if (startStr === "" && endStr === "") return { invalid: true };
+
+  let start;
+  let end;
+  if (startStr === "") {
+    // Suffix byte range: bytes=-500
+    const suffixLen = Number(endStr);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return { invalid: true };
+    start = Math.max(0, totalBytes - suffixLen);
+    end = totalBytes - 1;
+  } else {
+    start = Number(startStr);
+    end = endStr === "" ? totalBytes - 1 : Number(endStr);
+  }
+
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= totalBytes || end < start) {
+    return { unsatisfiable: true };
+  }
+  if (end >= totalBytes) {
+    end = totalBytes - 1;
+  }
+  return { start, end };
+}
+
+async function handleVideoStream(request, url, env, ctx, origin) {
+  const fileId = String(url.searchParams.get("file_id") || "").trim();
+  if (!fileId || !/^[A-Za-z0-9_=-]{8,250}$/.test(fileId)) {
+    return json({ ok: false, error: "Invalid file_id." }, 400, origin, true);
+  }
+
+  const rangeHeader = request.headers.get("Range");
+  const cache = caches.default;
+  const videoCacheReq = new Request(`https://usmi-barber-tgvideo.internal/${encodeURIComponent(fileId)}`);
+
+  // Serve directly from edge cache when available for instant Range / 206 seeking
+  const cachedFull = await cache.match(videoCacheReq);
+  if (cachedFull) {
+    const buf = await cachedFull.arrayBuffer();
+    const total = buf.byteLength;
+    const cType = cachedFull.headers.get("Content-Type") || "video/mp4";
+    const baseHeaders = new Headers(corsHeaders(origin, true));
+    baseHeaders.set("Content-Type", cType);
+    baseHeaders.set("Accept-Ranges", "bytes");
+    baseHeaders.set("Cache-Control", `public, max-age=${VIDEO_BLOB_CACHE_TTL}`);
+
+    if (rangeHeader) {
+      const parsed = parseByteRange(rangeHeader, total);
+      if (parsed && parsed.unsatisfiable) {
+        baseHeaders.set("Content-Range", `bytes */${total}`);
+        return new Response(null, { status: 416, headers: baseHeaders });
+      }
+      if (parsed && !parsed.invalid) {
+        const chunk = buf.slice(parsed.start, parsed.end + 1);
+        baseHeaders.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${total}`);
+        baseHeaders.set("Content-Length", String(chunk.byteLength));
+        return new Response(request.method === "HEAD" ? null : chunk, {
+          status: 206,
+          headers: baseHeaders
+        });
+      }
+    }
+
+    baseHeaders.set("Content-Length", String(total));
+    return new Response(request.method === "HEAD" ? null : buf, {
+      status: 200,
+      headers: baseHeaders
+    });
+  }
+
+  let resolved = await resolveTelegramFilePath(fileId, env.BOT_TOKEN, ctx, false);
+  if (!resolved.ok) {
+    return json({ ok: false, error: resolved.error }, 404, origin, true);
+  }
+
+  const upstreamHeaders = {};
+  if (rangeHeader) {
+    upstreamHeaders["Range"] = rangeHeader;
+  }
+
+  let tgStreamRes = await fetch(
+    `https://api.telegram.org/file/bot${env.BOT_TOKEN}/${resolved.filePath}`,
+    {
+      method: request.method,
+      headers: upstreamHeaders
+    }
+  );
+
+  // If cached Telegram file_path expired early, refresh getFile once and retry
+  if ((tgStreamRes.status === 404 || tgStreamRes.status === 400) && resolved.fromCache) {
+    resolved = await resolveTelegramFilePath(fileId, env.BOT_TOKEN, ctx, true);
+    if (resolved.ok) {
+      tgStreamRes = await fetch(
+        `https://api.telegram.org/file/bot${env.BOT_TOKEN}/${resolved.filePath}`,
+        {
+          method: request.method,
+          headers: upstreamHeaders
+        }
+      );
+    }
+  }
+
+  if (tgStreamRes.status === 416) {
+    const headers416 = new Headers(corsHeaders(origin, true));
+    const cr = tgStreamRes.headers.get("Content-Range");
+    if (cr) headers416.set("Content-Range", cr);
+    return new Response(null, { status: 416, headers: headers416 });
+  }
+
+  if ((!tgStreamRes.ok && tgStreamRes.status !== 206) || (!tgStreamRes.body && request.method === "GET")) {
+    return json({ ok: false, error: "Unable to stream video." }, 502, origin, true);
+  }
+
+  const upstreamType = tgStreamRes.headers.get("Content-Type") || "";
+  const safeContentType = upstreamType.startsWith("video/") ? upstreamType : "video/mp4";
+
+  // Case 1: Telegram returned native 206 Partial Content -> stream body directly
+  if (tgStreamRes.status === 206) {
+    const headers = new Headers(corsHeaders(origin, true));
+    headers.set("Content-Type", safeContentType);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Cache-Control", `public, max-age=${VIDEO_BLOB_CACHE_TTL}`);
+
+    const contentLength = tgStreamRes.headers.get("Content-Length");
+    if (contentLength) headers.set("Content-Length", contentLength);
+
+    const contentRange = tgStreamRes.headers.get("Content-Range");
+    if (contentRange) headers.set("Content-Range", contentRange);
+
+    return new Response(request.method === "HEAD" ? null : tgStreamRes.body, {
+      status: 206,
+      headers
+    });
+  }
+
+  // Case 2: Telegram returned 200 OK (full body) even though client requested a byte Range (e.g. iOS Safari bytes=0-1)
+  if (rangeHeader && request.method === "GET") {
+    const fullBuf = await tgStreamRes.arrayBuffer();
+    const total = fullBuf.byteLength;
+
+    if (ctx && typeof ctx.waitUntil === "function" && total > 0 && total <= 50 * 1024 * 1024) {
+      ctx.waitUntil(
+        cache.put(
+          videoCacheReq,
+          new Response(fullBuf.slice(0), {
+            headers: {
+              "Content-Type": safeContentType,
+              "Cache-Control": `public, max-age=${VIDEO_BLOB_CACHE_TTL}`
+            }
+          })
+        )
+      );
+    }
+
+    const parsed = parseByteRange(rangeHeader, total);
+    const headers = new Headers(corsHeaders(origin, true));
+    headers.set("Content-Type", safeContentType);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Cache-Control", `public, max-age=${VIDEO_BLOB_CACHE_TTL}`);
+
+    if (parsed && parsed.unsatisfiable) {
+      headers.set("Content-Range", `bytes */${total}`);
+      return new Response(null, { status: 416, headers });
+    }
+    if (parsed && !parsed.invalid) {
+      const sliced = fullBuf.slice(parsed.start, parsed.end + 1);
+      headers.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${total}`);
+      headers.set("Content-Length", String(sliced.byteLength));
+      return new Response(sliced, { status: 206, headers });
+    }
+
+    headers.set("Content-Length", String(total));
+    return new Response(fullBuf, { status: 200, headers });
+  }
+
+  // Case 3: Standard full 200 GET or HEAD response
+  const headers = new Headers(corsHeaders(origin, true));
+  headers.set("Content-Type", safeContentType);
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", `public, max-age=${VIDEO_BLOB_CACHE_TTL}`);
+  const contentLength = tgStreamRes.headers.get("Content-Length");
+  if (contentLength) headers.set("Content-Length", contentLength);
+
+  return new Response(request.method === "HEAD" ? null : tgStreamRes.body, {
+    status: 200,
+    headers
+  });
 }
 
 function validate(data) {
@@ -224,74 +431,30 @@ export default {
     const isStreamMethod = request.method === "GET" || request.method === "HEAD";
     const isStreamReq = isStreamMethod && url.searchParams.get("action") === "stream";
 
-    // Strict CORS: allow only https://ishaqzeynu5-crypto.github.io
-    // Note: native HTML5 <video src="..."> requests often omit the Origin header
-    if (origin && origin !== ALLOWED_ORIGIN) {
-      return json({ ok: false, error: "Forbidden origin." }, 403, origin);
-    }
-    if (!origin && !isStreamReq) {
-      return json({ ok: false, error: "Forbidden origin." }, 403, origin);
-    }
-
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(origin || ALLOWED_ORIGIN) });
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(origin || ALLOWED_ORIGIN, isStreamReq)
+      });
     }
 
     if (!env.BOT_TOKEN || !env.CHAT_ID) {
-      return json({ ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing." }, 500, origin || ALLOWED_ORIGIN);
+      return json(
+        { ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing." },
+        500,
+        origin || ALLOWED_ORIGIN,
+        isStreamReq
+      );
     }
 
     // GET/HEAD /?action=stream&file_id=... — stream stored Telegram video with HTTP Range / 206 support
     if (isStreamReq) {
-      const fileId = String(url.searchParams.get("file_id") || "").trim();
-      if (!fileId || !/^[A-Za-z0-9_=-]{8,250}$/.test(fileId)) {
-        return json({ ok: false, error: "Invalid file_id." }, 400, origin || ALLOWED_ORIGIN);
-      }
+      return handleVideoStream(request, url, env, ctx, origin);
+    }
 
-      const resolved = await resolveTelegramFilePath(fileId, env.BOT_TOKEN, ctx);
-      if (!resolved.ok) {
-        return json({ ok: false, error: resolved.error }, 404, origin || ALLOWED_ORIGIN);
-      }
-
-      const upstreamHeaders = {};
-      const rangeHeader = request.headers.get("Range");
-      if (rangeHeader) {
-        upstreamHeaders["Range"] = rangeHeader;
-      }
-
-      const tgStreamRes = await fetch(
-        `https://api.telegram.org/file/bot${env.BOT_TOKEN}/${resolved.filePath}`,
-        {
-          method: request.method,
-          headers: upstreamHeaders
-        }
-      );
-
-      if ((!tgStreamRes.ok && tgStreamRes.status !== 206) || (!tgStreamRes.body && request.method === "GET")) {
-        return json({ ok: false, error: "Unable to stream video." }, 502, origin || ALLOWED_ORIGIN);
-      }
-
-      const headers = new Headers(corsHeaders(origin || ALLOWED_ORIGIN));
-      const upstreamType = tgStreamRes.headers.get("Content-Type") || "";
-      headers.set("Content-Type", upstreamType.startsWith("video/") ? upstreamType : "video/mp4");
-      headers.set("Accept-Ranges", tgStreamRes.headers.get("Accept-Ranges") || "bytes");
-      headers.set("Cache-Control", "public, max-age=3600");
-
-      const contentLength = tgStreamRes.headers.get("Content-Length");
-      if (contentLength) {
-        headers.set("Content-Length", contentLength);
-      }
-
-      const contentRange = tgStreamRes.headers.get("Content-Range");
-      if (contentRange) {
-        headers.set("Content-Range", contentRange);
-      }
-
-      const outStatus = tgStreamRes.status === 206 ? 206 : 200;
-      return new Response(request.method === "HEAD" ? null : tgStreamRes.body, {
-        status: outStatus,
-        headers
-      });
+    // Strict CORS for all non-stream endpoints: allow only https://ishaqzeynu5-crypto.github.io
+    if (!origin || origin !== ALLOWED_ORIGIN) {
+      return json({ ok: false, error: "Forbidden origin." }, 403, origin);
     }
 
     // DELETE /?action=delete_video — PIN-protected Telegram message cleanup when deleting a video
@@ -321,7 +484,11 @@ export default {
         return json({ ok: false, error: "Invalid multipart form data." }, 400, origin);
       }
 
-      const providedPin = request.headers.get("X-Admin-Pin") || formData.get("pin") || "";
+      const providedPin =
+        request.headers.get("X-Admin-Pin") ||
+        url.searchParams.get("pin") ||
+        formData.get("pin") ||
+        "";
       if (!(await verifyAdminPin(providedPin, env))) {
         return json({ ok: false, error: "Unauthorized PIN." }, 401, origin);
       }
@@ -418,13 +585,17 @@ export default {
       return json({ ok: false, error: "Invalid JSON." }, 400, origin);
     }
 
-    // Optional JSON-based PIN-protected delete fallback
-    if (payload && payload.action === "delete_video") {
-      const providedPin = request.headers.get("X-Admin-Pin") || payload.pin || "";
+    // JSON-based PIN-protected delete (supports both action=delete_video and ?action=delete_video)
+    if ((payload && payload.action === "delete_video") || url.searchParams.get("action") === "delete_video") {
+      const providedPin =
+        request.headers.get("X-Admin-Pin") ||
+        url.searchParams.get("pin") ||
+        (payload && payload.pin) ||
+        "";
       if (!(await verifyAdminPin(providedPin, env))) {
         return json({ ok: false, error: "Unauthorized PIN." }, 401, origin);
       }
-      await deleteTelegramMessage(payload.message_id || "", env);
+      await deleteTelegramMessage((payload && payload.message_id) || url.searchParams.get("message_id") || "", env);
       return json({ ok: true }, 200, origin);
     }
 
