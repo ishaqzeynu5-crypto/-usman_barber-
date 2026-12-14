@@ -13,10 +13,17 @@ const DEDUP_WINDOW_SEC = 600;      // Block duplicate submissions for 10 minutes
 const FILE_PATH_CACHE_TTL = 2700;  // 45 minutes (Telegram file_path stays valid >= 1 hour)
 const VIDEO_BLOB_CACHE_TTL = 3600; // 1 hour edge cache for fast Range/206 seeking
 
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (origin === ALLOWED_ORIGIN) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  return false;
+}
+
 function corsHeaders(origin, allowAnyOrigin = false) {
   const allowOrigin = allowAnyOrigin
-    ? "*"
-    : (origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : ALLOWED_ORIGIN);
+    ? (origin || "*")
+    : (isAllowedOrigin(origin) ? origin : ALLOWED_ORIGIN);
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, HEAD, POST, DELETE, OPTIONS",
@@ -427,228 +434,247 @@ async function deleteTelegramMessage(messageId, env) {
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
-    const url = new URL(request.url);
-    const isStreamMethod = request.method === "GET" || request.method === "HEAD";
-    const isStreamReq = isStreamMethod && url.searchParams.get("action") === "stream";
+    try {
+      const url = new URL(request.url);
+      const isStreamMethod = request.method === "GET" || request.method === "HEAD";
+      const isStreamReq = isStreamMethod && url.searchParams.get("action") === "stream";
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders(origin || ALLOWED_ORIGIN, isStreamReq)
-      });
-    }
-
-    if (!env.BOT_TOKEN || !env.CHAT_ID) {
-      return json(
-        { ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing." },
-        500,
-        origin || ALLOWED_ORIGIN,
-        isStreamReq
-      );
-    }
-
-    // GET/HEAD /?action=stream&file_id=... — stream stored Telegram video with HTTP Range / 206 support
-    if (isStreamReq) {
-      return handleVideoStream(request, url, env, ctx, origin);
-    }
-
-    // Strict CORS for all non-stream endpoints: allow only https://ishaqzeynu5-crypto.github.io
-    if (!origin || origin !== ALLOWED_ORIGIN) {
-      return json({ ok: false, error: "Forbidden origin." }, 403, origin);
-    }
-
-    // DELETE /?action=delete_video — PIN-protected Telegram message cleanup when deleting a video
-    if (request.method === "DELETE" && url.searchParams.get("action") === "delete_video") {
-      const providedPin = request.headers.get("X-Admin-Pin") || url.searchParams.get("pin") || "";
-      if (!(await verifyAdminPin(providedPin, env))) {
-        return json({ ok: false, error: "Unauthorized PIN." }, 401, origin);
-      }
-
-      const messageId = url.searchParams.get("message_id") || "";
-      await deleteTelegramMessage(messageId, env);
-      return json({ ok: true }, 200, origin);
-    }
-
-    if (request.method !== "POST") {
-      return json({ ok: false, error: "Method not allowed." }, 405, origin);
-    }
-
-    const contentType = request.headers.get("Content-Type") || "";
-
-    // POST multipart/form-data — PIN-protected upload of video file directly to Telegram via sendVideo
-    if (contentType.includes("multipart/form-data")) {
-      let formData;
-      try {
-        formData = await request.formData();
-      } catch (_) {
-        return json({ ok: false, error: "Invalid multipart form data." }, 400, origin);
-      }
-
-      const providedPin =
-        request.headers.get("X-Admin-Pin") ||
-        url.searchParams.get("pin") ||
-        formData.get("pin") ||
-        "";
-      if (!(await verifyAdminPin(providedPin, env))) {
-        return json({ ok: false, error: "Unauthorized PIN." }, 401, origin);
-      }
-
-      const file = formData.get("video");
-      if (!file || typeof file.arrayBuffer !== "function") {
-        return json({ ok: false, error: "Missing video file." }, 400, origin);
-      }
-
-      const rawMime = String(file.type || "");
-      const rawName = String(file.name || "video.mp4");
-      if (rawMime && !/^video\//i.test(rawMime) && !/\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(rawName)) {
-        return json({ ok: false, error: "Only video/* files are allowed." }, 400, origin);
-      }
-
-      const videoBytes = await file.arrayBuffer();
-      if (!videoBytes || videoBytes.byteLength === 0) {
-        return json({ ok: false, error: "Uploaded video file is empty." }, 400, origin);
-      }
-      if (videoBytes.byteLength > 50 * 1024 * 1024) {
-        return json({ ok: false, error: "Video exceeds Telegram 50 MB limit." }, 413, origin);
-      }
-
-      const isWebm = /webm/i.test(rawMime) || /\.webm$/i.test(rawName);
-      const cleanMime = isWebm ? "video/webm" : "video/mp4";
-      const safeFileName = (rawName.replace(/[^A-Za-z0-9._-]/g, "_").replace(/\.[^.]+$/, "") || "video") + (isWebm ? ".webm" : ".mp4");
-      const cleanBlob = new Blob([videoBytes], { type: cleanMime });
-
-      const title = String(formData.get("title") || "Haircut Video").trim().slice(0, 80);
-      const duration = String(formData.get("duration") || "").trim().slice(0, 20);
-      const thumb = String(formData.get("thumb") || "").trim();
-
-      const tgForm = new FormData();
-      tgForm.append("chat_id", String(env.CHAT_ID));
-      tgForm.append("video", cleanBlob, safeFileName);
-      tgForm.append("caption", `💈 USMI BARBER — ${title}`);
-      tgForm.append("supports_streaming", "true");
-
-      let sendRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendVideo`, {
-        method: "POST",
-        body: tgForm
-      });
-      let sendData = await sendRes.json().catch(() => ({}));
-
-      // Fallback to sendDocument if Telegram rejects container format on sendVideo
-      if (!sendRes.ok || !sendData.ok || !sendData.result) {
-        const docForm = new FormData();
-        docForm.append("chat_id", String(env.CHAT_ID));
-        docForm.append("document", cleanBlob, safeFileName);
-        docForm.append("caption", `💈 USMI BARBER — ${title}`);
-        const docRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, {
-          method: "POST",
-          body: docForm
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: corsHeaders(origin, true)
         });
-        const docData = await docRes.json().catch(() => ({}));
-        if (docRes.ok && docData.ok && docData.result) {
-          sendRes = docRes;
-          sendData = docData;
-        } else {
+      }
+
+      if (!env.BOT_TOKEN || !env.CHAT_ID) {
+        return json(
+          { ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing in Cloudflare Worker." },
+          500,
+          origin,
+          true
+        );
+      }
+
+      // GET/HEAD /?action=stream&file_id=... — stream stored Telegram video with HTTP Range / 206 support
+      if (isStreamReq) {
+        return handleVideoStream(request, url, env, ctx, origin);
+      }
+
+      // DELETE /?action=delete_video — PIN-protected Telegram message cleanup when deleting a video
+      if (request.method === "DELETE" && url.searchParams.get("action") === "delete_video") {
+        const providedPin = request.headers.get("X-Admin-Pin") || url.searchParams.get("pin") || "";
+        if (!(await verifyAdminPin(providedPin, env))) {
+          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
+        }
+
+        const messageId = url.searchParams.get("message_id") || "";
+        await deleteTelegramMessage(messageId, env);
+        return json({ ok: true }, 200, origin, true);
+      }
+
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "Method not allowed." }, 405, origin, true);
+      }
+
+      const contentType = request.headers.get("Content-Type") || "";
+
+      // POST multipart/form-data — PIN-protected upload of video file directly to Telegram via sendVideo
+      if (contentType.includes("multipart/form-data")) {
+        let formData;
+        try {
+          formData = await request.formData();
+        } catch (fdErr) {
           return json(
-            { ok: false, error: sendData.description || docData.description || "Telegram video upload failed." },
-            502,
-            origin
+            { ok: false, error: "Invalid multipart form data: " + (fdErr && fdErr.message ? fdErr.message : "parse error") },
+            400,
+            origin,
+            true
           );
         }
+
+        const providedPin =
+          request.headers.get("X-Admin-Pin") ||
+          url.searchParams.get("pin") ||
+          formData.get("pin") ||
+          "";
+        if (!(await verifyAdminPin(providedPin, env))) {
+          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
+        }
+
+        const file = formData.get("video");
+        if (!file || typeof file !== "object" || typeof file.size !== "number") {
+          return json({ ok: false, error: "Missing video file in form data." }, 400, origin, true);
+        }
+
+        const rawMime = String(file.type || "");
+        const rawName = String(file.name || "video.mp4");
+        if (rawMime && rawMime !== "application/octet-stream" && !/^video\//i.test(rawMime) && !/\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(rawName)) {
+          return json({ ok: false, error: `Unsupported file type (${rawMime || rawName}). Only video files are allowed.` }, 400, origin, true);
+        }
+
+        const fileSize = Number(file.size || 0);
+        if (fileSize <= 0) {
+          return json({ ok: false, error: "Uploaded video file is empty (0 bytes)." }, 400, origin, true);
+        }
+        if (fileSize > 50 * 1024 * 1024) {
+          return json({ ok: false, error: `Video (${(fileSize / (1024 * 1024)).toFixed(1)} MB) exceeds Telegram 50 MB limit.` }, 413, origin, true);
+        }
+
+        const isWebm = /webm/i.test(rawMime) || /\.webm$/i.test(rawName);
+        const cleanMime = isWebm ? "video/webm" : "video/mp4";
+        const safeFileName = (rawName.replace(/[^A-Za-z0-9._-]/g, "_").replace(/\.[^.]+$/, "") || "video") + (isWebm ? ".webm" : ".mp4");
+        const cleanBlob = typeof file.slice === "function" ? file.slice(0, fileSize, cleanMime) : file;
+
+        const title = String(formData.get("title") || "Haircut Video").trim().slice(0, 80);
+        const duration = String(formData.get("duration") || "").trim().slice(0, 20);
+        const thumb = String(formData.get("thumb") || "").trim();
+
+        const tgForm = new FormData();
+        tgForm.append("chat_id", String(env.CHAT_ID));
+        tgForm.append("video", cleanBlob, safeFileName);
+        tgForm.append("caption", `💈 USMI BARBER — ${title}`);
+        tgForm.append("supports_streaming", "true");
+
+        let sendRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendVideo`, {
+          method: "POST",
+          body: tgForm
+        });
+        let sendData = await sendRes.json().catch(() => ({}));
+
+        // Fallback to sendDocument if Telegram rejects container format on sendVideo
+        if (!sendRes.ok || !sendData.ok || !sendData.result) {
+          const docBlob = typeof file.slice === "function" ? file.slice(0, fileSize, cleanMime) : cleanBlob;
+          const docForm = new FormData();
+          docForm.append("chat_id", String(env.CHAT_ID));
+          docForm.append("document", docBlob, safeFileName);
+          docForm.append("caption", `💈 USMI BARBER — ${title}`);
+          const docRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, {
+            method: "POST",
+            body: docForm
+          });
+          const docData = await docRes.json().catch(() => ({}));
+          if (docRes.ok && docData.ok && docData.result) {
+            sendRes = docRes;
+            sendData = docData;
+          } else {
+            const err1 = sendData.description || `HTTP ${sendRes.status}`;
+            const err2 = docData.description || `HTTP ${docRes.status}`;
+            const combined = err1 === err2 ? err1 : `${err1} / ${err2}`;
+            return json(
+              { ok: false, error: `Telegram upload failed: ${combined}` },
+              502,
+              origin,
+              true
+            );
+          }
+        }
+
+        const tgVideo = sendData.result.video || sendData.result.animation || sendData.result.document || {};
+        const fileId = tgVideo.file_id || "";
+        if (!fileId) {
+          return json({ ok: false, error: "Telegram succeeded but returned no file_id." }, 502, origin, true);
+        }
+
+        const streamUrl = buildSafeStreamUrl(request.url, fileId);
+
+        const videoItem = {
+          id: String(sendData.result.message_id || Date.now()),
+          message_id: String(sendData.result.message_id || ""),
+          file_id: fileId,
+          title,
+          titleEn: title,
+          duration,
+          thumb,
+          url: streamUrl
+        };
+
+        return json({ ok: true, video: videoItem }, 200, origin, true);
       }
 
-      const tgVideo = sendData.result.video || sendData.result.animation || sendData.result.document || {};
-      const fileId = tgVideo.file_id || "";
-      if (!fileId) {
-        return json({ ok: false, error: "No Telegram file_id returned." }, 502, origin);
+      let payload;
+      try {
+        payload = await request.json();
+      } catch (_) {
+        return json({ ok: false, error: "Invalid JSON." }, 400, origin, true);
       }
 
-      const streamUrl = buildSafeStreamUrl(request.url, fileId);
-
-      const videoItem = {
-        id: String(sendData.result.message_id || Date.now()),
-        message_id: String(sendData.result.message_id || ""),
-        file_id: fileId,
-        title,
-        titleEn: title,
-        duration,
-        thumb,
-        url: streamUrl
-      };
-
-      return json({ ok: true, video: videoItem }, 200, origin);
-    }
-
-    let payload;
-    try {
-      payload = await request.json();
-    } catch (_) {
-      return json({ ok: false, error: "Invalid JSON." }, 400, origin);
-    }
-
-    // JSON-based PIN-protected delete (supports both action=delete_video and ?action=delete_video)
-    if ((payload && payload.action === "delete_video") || url.searchParams.get("action") === "delete_video") {
-      const providedPin =
-        request.headers.get("X-Admin-Pin") ||
-        url.searchParams.get("pin") ||
-        (payload && payload.pin) ||
-        "";
-      if (!(await verifyAdminPin(providedPin, env))) {
-        return json({ ok: false, error: "Unauthorized PIN." }, 401, origin);
+      // JSON-based PIN-protected delete (supports both action=delete_video and ?action=delete_video)
+      if ((payload && payload.action === "delete_video") || url.searchParams.get("action") === "delete_video") {
+        const providedPin =
+          request.headers.get("X-Admin-Pin") ||
+          url.searchParams.get("pin") ||
+          (payload && payload.pin) ||
+          "";
+        if (!(await verifyAdminPin(providedPin, env))) {
+          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
+        }
+        await deleteTelegramMessage((payload && payload.message_id) || url.searchParams.get("message_id") || "", env);
+        return json({ ok: true }, 200, origin, true);
       }
-      await deleteTelegramMessage((payload && payload.message_id) || url.searchParams.get("message_id") || "", env);
+
+      // Strict origin check for public booking alerts (reflect origin on 403 so client sees real error)
+      if (!isAllowedOrigin(origin)) {
+        return json({ ok: false, error: `Forbidden origin: ${origin || "none"}` }, 403, origin, true);
+      }
+
+      const err = validate(payload);
+      if (err === "SPAM_SILENT") {
+        return json({ ok: true }, 200, origin);
+      }
+      if (err) {
+        return json({ ok: false, error: err }, 400, origin);
+      }
+
+      const name = String(payload.name).trim();
+      const phone = String(payload.phone).trim();
+      const cleanPhone = phone.replace(/[\s\-()]/g, "");
+      const service = String(payload.service).trim();
+      const date = String(payload.date).trim();
+      const time = String(payload.time).trim();
+      const barber = String(payload.barber).trim();
+
+      const spamCheck = await checkAntiSpam(request, ctx, `${cleanPhone}_${date}_${time}`);
+      if (!spamCheck.ok) {
+        return json({ ok: false, error: spamCheck.error }, 429, origin);
+      }
+
+      const alertText = [
+        "💈 <b>NEW BOOKING — USMI BARBER</b>",
+        "━━━━━━━━━━━━━━━━━━━━",
+        `👤 <b>Name:</b> ${escapeHtml(name)}`,
+        `📞 <b>Phone:</b> <a href="tel:${escapeHtml(cleanPhone)}">${escapeHtml(phone)}</a>`,
+        `✂️ <b>Service:</b> ${escapeHtml(service)}`,
+        `💈 <b>Barber:</b> ${escapeHtml(barber)}`,
+        `📅 <b>Date:</b> ${escapeHtml(date)}`,
+        `⏰ <b>Time:</b> ${escapeHtml(time)}`,
+        "━━━━━━━━━━━━━━━━━━━━",
+        "📍 <i>ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ</i>"
+      ].join("\n");
+
+      const tgRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: env.CHAT_ID,
+          text: alertText,
+          parse_mode: "HTML",
+          disable_web_page_preview: true
+        })
+      });
+
+      const tgData = await tgRes.json().catch(() => ({}));
+      if (!tgRes.ok || !tgData.ok) {
+        return json({ ok: false, error: tgData.description || "Telegram delivery failed." }, 502, origin);
+      }
+
       return json({ ok: true }, 200, origin);
+    } catch (unhandledErr) {
+      return json(
+        { ok: false, error: "Worker internal error: " + (unhandledErr && unhandledErr.message ? unhandledErr.message : String(unhandledErr)) },
+        500,
+        origin,
+        true
+      );
     }
-
-    const err = validate(payload);
-    if (err === "SPAM_SILENT") {
-      return json({ ok: true }, 200, origin);
-    }
-    if (err) {
-      return json({ ok: false, error: err }, 400, origin);
-    }
-
-    const name = String(payload.name).trim();
-    const phone = String(payload.phone).trim();
-    const cleanPhone = phone.replace(/[\s\-()]/g, "");
-    const service = String(payload.service).trim();
-    const date = String(payload.date).trim();
-    const time = String(payload.time).trim();
-    const barber = String(payload.barber).trim();
-
-    const spamCheck = await checkAntiSpam(request, ctx, `${cleanPhone}_${date}_${time}`);
-    if (!spamCheck.ok) {
-      return json({ ok: false, error: spamCheck.error }, 429, origin);
-    }
-
-    const alertText = [
-      "💈 <b>NEW BOOKING — USMI BARBER</b>",
-      "━━━━━━━━━━━━━━━━━━━━",
-      `👤 <b>Name:</b> ${escapeHtml(name)}`,
-      `📞 <b>Phone:</b> <a href="tel:${escapeHtml(cleanPhone)}">${escapeHtml(phone)}</a>`,
-      `✂️ <b>Service:</b> ${escapeHtml(service)}`,
-      `💈 <b>Barber:</b> ${escapeHtml(barber)}`,
-      `📅 <b>Date:</b> ${escapeHtml(date)}`,
-      `⏰ <b>Time:</b> ${escapeHtml(time)}`,
-      "━━━━━━━━━━━━━━━━━━━━",
-      "📍 <i>ሎሚ ሜዳ፣ ከዳሽን ባንክ ዝቅ ብሎ</i>"
-    ].join("\n");
-
-    const tgRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: env.CHAT_ID,
-        text: alertText,
-        parse_mode: "HTML",
-        disable_web_page_preview: true
-      })
-    });
-
-    const tgData = await tgRes.json().catch(() => ({}));
-    if (!tgRes.ok || !tgData.ok) {
-      return json({ ok: false, error: tgData.description || "Telegram delivery failed." }, 502, origin);
-    }
-
-    return json({ ok: true }, 200, origin);
   }
 };
