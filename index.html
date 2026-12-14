@@ -1228,6 +1228,83 @@
       font-weight: 700;
       color: var(--gold-1);
       min-height: 16px;
+      line-height: 1.4;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .video-upload-status.is-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      user-select: text;
+    }
+
+    .video-upload-status.is-success {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .video-card-error {
+      margin-top: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .usmi-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 9999;
+      max-width: min(92vw, 440px);
+      background: #1c1917;
+      color: #fafaf9;
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .usmi-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .usmi-toast.is-error {
+      background: #2a1215;
+      border-color: rgba(239, 68, 68, 0.7);
+      color: #fecaca;
+    }
+
+    .usmi-toast.is-success {
+      background: #0f291e;
+      border-color: rgba(34, 197, 94, 0.65);
+      color: #bbf7d0;
     }
 
     .barber-card {
@@ -2076,8 +2153,9 @@
         vidPreparing: ["⏳ ቪዲዮ በማዘጋጀት ላይ...", "⏳ Preparing video..."],
         vidCompressing: ["⏳ መጠን በማሳነስ ላይ...", "⏳ Compressing video..."],
         vidSaving: ["⏳ በመጫን ላይ...", "⏳ Uploading..."],
-        vidTooLarge: ["ቪዲዮው ከተቀነሰ በኋላም በጣም ትልቅ ነው — እባክዎ አጭር ቪዲዮ (ከ25 ሰከንድ በታች) ይምረጡ", "Video is still too large after compression — please choose a shorter clip (under 25s)"],
-        vidSaveFail: ["ቪዲዮውን ማስቀመጥ አልተቻለም — ኢንተርኔትዎን ወይም የቪዲዮውን መጠን ያረጋግጡ", "Could not save video — check your connection or use a shorter clip"],
+        vidTooLarge: ["ቪዲዮው ከተቀነሰ በኋላም በጣም ትልቅ ነው (ከ50 MB በላይ) — እባክዎ አጭር ቪዲዮ (ከ25 ሰከንድ በታች) ይምረጡ", "Video is still too large after compression (>50 MB) — please choose a shorter clip (under 25s)"],
+        vidSaveFail: ["ቪዲዮውን መጫን አልተቻለም", "Video upload failed"],
+        vidUploadOk: ["✅ ቪዲዮው በተሳካ ሁኔታ ተጭኗል!", "✅ Video uploaded successfully!"],
         booked: ["ተይዟል", "Booked"],
         alertSending: ["⏳ ለኡስማን በ Telegram ማሳወቂያ በመላክ ላይ...", "⏳ Sending alert to Usman on Telegram..."],
         alertSent: ["✅ ቀጠሮዎ ወዲያውኑ ለኡስማን በ Telegram (@Usmanbarberbot) ተልኳል!", "✅ Booking alert sent to Usman on Telegram (@Usmanbarberbot)!"],
@@ -3412,30 +3490,108 @@
         return rawUrl;
       }
 
+      const VIDEOS_CACHE_KEY = "usman_barber_videos_cache_v1";
+      let usmiToastTimer = null;
+
+      function showUsmiToast(message, kind) {
+        if (!message) return;
+        let toast = document.getElementById("usmiToast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "usmiToast";
+          toast.className = "usmi-toast";
+          toast.setAttribute("role", "status");
+          toast.setAttribute("aria-live", "polite");
+          toast.addEventListener("click", function () {
+            toast.classList.remove("show");
+          });
+          document.body.appendChild(toast);
+        }
+        toast.textContent = String(message);
+        toast.className = "usmi-toast show" + (kind === "error" ? " is-error" : (kind === "success" ? " is-success" : ""));
+        if (usmiToastTimer) clearTimeout(usmiToastTimer);
+        usmiToastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, kind === "error" ? 8000 : 4000);
+      }
+
+      function saveLocalVideosCache(list) {
+        try {
+          if (!Array.isArray(list)) return;
+          const lite = list.map(function (v) {
+            return {
+              id: v.id || "",
+              message_id: v.message_id || "",
+              file_id: v.file_id || "",
+              title: v.title || "",
+              titleEn: v.titleEn || "",
+              duration: v.duration || "",
+              thumb: (typeof v.thumb === "string" && v.thumb.length <= 45000) ? v.thumb : "",
+              url: v.url || ""
+            };
+          });
+          localStorage.setItem(VIDEOS_CACHE_KEY, JSON.stringify(lite));
+        } catch (e) {}
+      }
+
+      function loadLocalVideosCache() {
+        try {
+          const raw = localStorage.getItem(VIDEOS_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(function (v) { return v && (v.url || v.file_id || v.title); });
+          }
+        } catch (e) {}
+        return null;
+      }
+
       async function syncVideos() {
         const base = cleanDbBase();
-        if (!base) return false;
+        if (!base) {
+          const cached = loadLocalVideosCache();
+          if (cached && state.dbVideos === null) {
+            state.dbVideos = cached;
+            renderVideos();
+          }
+          return false;
+        }
         try {
           const res = await fetch(base + "/videos.json", { method: "GET", cache: "no-store" });
-          if (!res.ok) return false;
+          if (!res.ok) {
+            const cached = loadLocalVideosCache();
+            if (cached && state.dbVideos === null) {
+              state.dbVideos = cached;
+              renderVideos();
+            }
+            return false;
+          }
           const data = await res.json();
           if (data === null) {
             state.dbVideos = [];
+            saveLocalVideosCache([]);
             renderVideos();
             return true;
           }
           if (Array.isArray(data)) {
             state.dbVideos = data.filter(function (v) { return v && (v.url || v.file_id || v.title); });
+            saveLocalVideosCache(state.dbVideos);
             renderVideos();
             return true;
           }
           if (data && typeof data === "object") {
             state.dbVideos = Object.values(data).filter(function (v) { return v && (v.url || v.file_id || v.title); });
+            saveLocalVideosCache(state.dbVideos);
             renderVideos();
             return true;
           }
           return false;
         } catch (err) {
+          const cached = loadLocalVideosCache();
+          if (cached && state.dbVideos === null) {
+            state.dbVideos = cached;
+            renderVideos();
+          }
           return false;
         }
       }
@@ -3444,6 +3600,7 @@
         const base = cleanDbBase();
         if (!base) return { ok: false, error: "Firebase dbUrl not configured" };
         const cleanList = (state.dbVideos || []).map(sanitizeVideoForFirebase);
+        saveLocalVideosCache(cleanList);
         try {
           const res = await fetch(base + "/videos.json", {
             method: "PUT",
@@ -3452,12 +3609,12 @@
           });
           if (!res.ok) {
             const errTxt = await res.text().catch(function () { return ""; });
-            return { ok: false, error: "Firebase HTTP " + res.status + (errTxt ? ": " + errTxt.slice(0, 120) : "") };
+            return { ok: false, error: "Firebase HTTP " + res.status + (errTxt ? ": " + errTxt.slice(0, 140) : "") };
           }
           state.dbVideos = cleanList;
           return { ok: true };
         } catch (err) {
-          return { ok: false, error: "Firebase network error" };
+          return { ok: false, error: "Firebase network error: " + (err && err.message ? err.message : "offline") };
         }
       }
 
@@ -3469,9 +3626,28 @@
         return mins + ":" + pad2(secs);
       }
 
+      function releaseTempVideo(vid, objUrl) {
+        try {
+          if (vid) {
+            vid.pause();
+            vid.removeAttribute("src");
+            vid.load();
+          }
+        } catch (e) {}
+        try {
+          if (objUrl) URL.revokeObjectURL(objUrl);
+        } catch (e) {}
+      }
+
       function extractVideoPoster(file) {
         return new Promise(function (resolve) {
-          const objUrl = URL.createObjectURL(file);
+          let objUrl = "";
+          try {
+            objUrl = URL.createObjectURL(file);
+          } catch (e) {
+            resolve({ thumb: "", duration: "", width: 0, height: 0 });
+            return;
+          }
           const vid = document.createElement("video");
           vid.muted = true;
           vid.playsInline = true;
@@ -3481,13 +3657,14 @@
           function finish(thumb, durationStr, width, height) {
             if (settled) return;
             settled = true;
-            try { URL.revokeObjectURL(objUrl); } catch (e) {}
-            resolve({ thumb: thumb || "", duration: durationStr || "", width: width || 0, height: height || 0 });
+            const out = { thumb: thumb || "", duration: durationStr || "", width: width || 0, height: height || 0 };
+            releaseTempVideo(vid, objUrl);
+            resolve(out);
           }
 
           const fallbackTimer = setTimeout(function () {
             finish("", formatVideoDuration(vid.duration), vid.videoWidth, vid.videoHeight);
-          }, 5000);
+          }, 3500);
 
           vid.onloadedmetadata = function () {
             const durStr = formatVideoDuration(vid.duration);
@@ -3507,13 +3684,13 @@
             try {
               const vw = vid.videoWidth || 480;
               const vh = vid.videoHeight || 720;
-              const maxDim = 420;
+              const maxDim = 340;
               const scale = Math.min(1, maxDim / Math.max(vw, vh));
               const cv = document.createElement("canvas");
               cv.width = Math.max(1, Math.round(vw * scale));
               cv.height = Math.max(1, Math.round(vh * scale));
               cv.getContext("2d").drawImage(vid, 0, 0, cv.width, cv.height);
-              const poster = cv.toDataURL("image/jpeg", 0.72);
+              const poster = cv.toDataURL("image/jpeg", 0.68);
               finish(poster, formatVideoDuration(vid.duration), vw, vh);
             } catch (e) {
               finish("", formatVideoDuration(vid.duration), vid.videoWidth, vid.videoHeight);
@@ -3566,6 +3743,15 @@
           vid.preload = "auto";
           vid.src = objUrl;
 
+          let settled = false;
+          const loadGuard = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              releaseTempVideo(vid, objUrl);
+              reject(new Error("Video compression timed out"));
+            }
+          }, 45000);
+
           vid.onloadedmetadata = function () {
             const vw = vid.videoWidth || meta.width || 480;
             const vh = vid.videoHeight || meta.height || 854;
@@ -3593,14 +3779,16 @@
             try {
               recorder = new MediaRecorder(canvasStream, {
                 mimeType: chosenMime,
-                videoBitsPerSecond: 500000,
+                videoBitsPerSecond: 650000,
                 audioBitsPerSecond: 64000
               });
             } catch (e) {
               try {
                 recorder = new MediaRecorder(canvasStream, { mimeType: chosenMime });
               } catch (e2) {
-                URL.revokeObjectURL(objUrl);
+                clearTimeout(loadGuard);
+                settled = true;
+                releaseTempVideo(vid, objUrl);
                 reject(e2);
                 return;
               }
@@ -3608,6 +3796,7 @@
 
             const chunks = [];
             let stopped = false;
+            let hasStartedPlaying = false;
             let rafId = null;
 
             function stopRecording() {
@@ -3625,7 +3814,10 @@
             };
 
             recorder.onstop = function () {
-              try { URL.revokeObjectURL(objUrl); } catch (e) {}
+              clearTimeout(loadGuard);
+              if (settled) return;
+              settled = true;
+              releaseTempVideo(vid, objUrl);
               const outBlob = new Blob(chunks, { type: chosenMime });
               if (!outBlob || outBlob.size === 0) {
                 reject(new Error("Empty compressed output"));
@@ -3636,7 +3828,10 @@
 
             function drawLoop() {
               if (stopped) return;
-              if (vid.paused || vid.ended || vid.currentTime >= maxClipSec) {
+              if (!vid.paused && vid.currentTime > 0) {
+                hasStartedPlaying = true;
+              }
+              if (vid.ended || vid.currentTime >= maxClipSec || (hasStartedPlaying && vid.paused)) {
                 stopRecording();
                 return;
               }
@@ -3648,10 +3843,16 @@
               rafId = requestAnimationFrame(drawLoop);
             }
 
+            vid.onplaying = function () { hasStartedPlaying = true; };
             vid.onended = stopRecording;
             vid.onerror = function () {
               stopRecording();
-              reject(new Error("Video playback error during compression"));
+              if (!settled) {
+                clearTimeout(loadGuard);
+                settled = true;
+                releaseTempVideo(vid, objUrl);
+                reject(new Error("Video playback error during compression"));
+              }
             };
 
             function beginCapture() {
@@ -3663,40 +3864,58 @@
               vid.muted = true;
               vid.play().then(beginCapture).catch(function (err2) {
                 stopRecording();
-                reject(err2);
+                if (!settled) {
+                  clearTimeout(loadGuard);
+                  settled = true;
+                  releaseTempVideo(vid, objUrl);
+                  reject(err2);
+                }
               });
             });
           };
 
           vid.onerror = function () {
-            try { URL.revokeObjectURL(objUrl); } catch (e) {}
-            reject(new Error("Video load error"));
+            if (!settled) {
+              clearTimeout(loadGuard);
+              settled = true;
+              releaseTempVideo(vid, objUrl);
+              reject(new Error("Video load error"));
+            }
           };
         });
       }
 
       async function prepareUploadedVideo(file, onStatus) {
-        const DIRECT_UPLOAD_MAX_BYTES = 48 * 1024 * 1024;
+        const COMPRESS_THRESHOLD_BYTES = 14 * 1024 * 1024;
+        const TELEGRAM_MAX_BYTES = 50 * 1024 * 1024;
         const MAX_RAW_BYTES = 100 * 1024 * 1024;
 
-        const isVideoMime = Boolean(file && file.type && /^video\//i.test(file.type));
-        const isVideoExt = Boolean(file && file.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(file.name));
-        if (!isVideoMime && !isVideoExt) {
+        if (!file || typeof file.size !== "number" || file.size <= 0) {
+          throw new Error("EMPTY_FILE");
+        }
+
+        const isVideoMime = Boolean(file.type && /^video\//i.test(file.type));
+        const isVideoExt = Boolean(file.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(file.name));
+        const isGenericAndroidPicker = (!file.type || file.type === "application/octet-stream") && !/\.[a-z0-9]{2,5}$/i.test(file.name || "");
+        if (!isVideoMime && !isVideoExt && !isGenericAndroidPicker) {
           throw new Error("NOT_VIDEO");
         }
 
         if (file.size > MAX_RAW_BYTES) {
-          throw new Error("TOO_LARGE");
+          throw new Error("TOO_LARGE:" + formatMb(file.size));
         }
 
         if (onStatus) onStatus(T("vidPreparing"));
         const meta = await extractVideoPoster(file);
+        if (isGenericAndroidPicker && !meta.duration && !meta.width && !meta.height) {
+          throw new Error("NOT_VIDEO");
+        }
 
         let finalBlob = file;
         let outName = file.name || "video.mp4";
         let sizeNote = formatMb(file.size);
 
-        if (file.size > DIRECT_UPLOAD_MAX_BYTES) {
+        if (file.size > COMPRESS_THRESHOLD_BYTES) {
           if (onStatus) onStatus(T("vidCompressing") + " (" + formatMb(file.size) + ")");
           try {
             const compressed = await compressVideoBlob(file, meta, function (pct) {
@@ -3709,10 +3928,11 @@
               sizeNote = formatMb(file.size) + " → " + formatMb(compressed.size);
             }
           } catch (compErr) {
+            console.warn("[USMI Video] Compression skipped/failed, using original file:", compErr);
             finalBlob = file;
           }
-          if (finalBlob.size > 50 * 1024 * 1024) {
-            throw new Error("TOO_LARGE");
+          if (finalBlob.size > TELEGRAM_MAX_BYTES) {
+            throw new Error("TOO_LARGE:" + formatMb(finalBlob.size));
           }
         }
 
@@ -3721,7 +3941,8 @@
           blob: finalBlob,
           fileName: outName,
           thumb: meta.thumb || "",
-          duration: meta.duration || ""
+          duration: meta.duration || "",
+          sizeNote: sizeNote
         };
       }
 
@@ -3739,46 +3960,67 @@
 
       async function uploadVideoToTelegram(prepared, titleText) {
         if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
-          return { ok: false, error: "Worker URL not configured" };
+          return { ok: false, error: "WORKER_URL is not configured in index.html" };
         }
         const pinCode = getActiveAdminPin();
+        if (!pinCode) {
+          return { ok: false, error: "Admin PIN missing — tap Barber Login and re-enter PIN" };
+        }
+
         const fd = new FormData();
         fd.append("video", prepared.blob, prepared.fileName || "video.mp4");
         fd.append("title", titleText || "Haircut Video");
         fd.append("duration", prepared.duration || "");
-        fd.append("thumb", prepared.thumb || "");
-        if (pinCode) {
-          fd.append("pin", pinCode);
-        }
+        fd.append("pin", pinCode);
 
-        const headers = {};
-        if (pinCode) {
-          headers["X-Admin-Pin"] = pinCode;
-        }
-
+        const headers = { "X-Admin-Pin": pinCode };
         const sep = WORKER_URL.indexOf("?") === -1 ? "?" : "&";
-        const targetUrl = pinCode ? (WORKER_URL + sep + "pin=" + encodeURIComponent(pinCode)) : WORKER_URL;
+        const targetUrl = WORKER_URL + sep + "pin=" + encodeURIComponent(pinCode);
+
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 90000) : null;
 
         let res;
         try {
           res = await fetch(targetUrl, {
             method: "POST",
             headers: headers,
-            body: fd
+            body: fd,
+            signal: controller ? controller.signal : undefined
           });
         } catch (netErr) {
-          return { ok: false, error: "Network/CORS error calling Worker" };
+          if (timeoutId) clearTimeout(timeoutId);
+          if (netErr && netErr.name === "AbortError") {
+            return { ok: false, error: "Upload timed out after 90s (slow connection or large file)" };
+          }
+          const originInfo = (typeof window !== "undefined" && window.location && window.location.origin) ? (" [origin: " + window.location.origin + "]") : "";
+          return { ok: false, error: "Network/CORS error calling Worker: " + (netErr && netErr.message ? netErr.message : "Failed to fetch") + originInfo };
         }
-        const data = await res.json().catch(function () { return {}; });
+        if (timeoutId) clearTimeout(timeoutId);
+
+        const rawText = await res.text().catch(function () { return ""; });
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (parseErr) {
+          return { ok: false, error: "Worker HTTP " + res.status + " non-JSON response: " + rawText.slice(0, 140) };
+        }
+
         if (!res.ok || !data.ok || !data.video) {
           return { ok: false, error: data.error || ("Worker HTTP " + res.status) };
+        }
+        if (!data.video.thumb && prepared.thumb) {
+          data.video.thumb = prepared.thumb;
+        }
+        if (!data.video.duration && prepared.duration) {
+          data.video.duration = prepared.duration;
         }
         return { ok: true, video: data.video };
       }
 
       async function deleteVideoFromTelegram(videoItem) {
         if (!WORKER_URL || WORKER_URL.indexOf("PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE") !== -1) {
-          return { ok: false, error: "Worker URL not configured" };
+          return { ok: false, error: "WORKER_URL not configured" };
         }
         const pinCode = getActiveAdminPin();
         const msgId = videoItem && (videoItem.message_id || videoItem.id) ? String(videoItem.message_id || videoItem.id) : "";
@@ -3824,11 +4066,11 @@
           }
           return { ok: true };
         } catch (netErr2) {
-          return { ok: false, error: "Network/CORS error calling Worker" };
+          return { ok: false, error: "Network/CORS error calling Worker: " + (netErr2 && netErr2.message ? netErr2.message : "Failed to fetch") };
         }
       }
 
-      function renderVideos() {
+      function renderVideos(adminBannerMsg, adminBannerKind) {
         const list = document.getElementById("videosList");
         if (!list) return;
         list.replaceChildren();
@@ -3950,6 +4192,9 @@
           cap.appendChild(hint);
 
           if (state.adminMode && fromDb) {
+            const delErrEl = document.createElement("div");
+            delErrEl.className = "video-card-error hidden";
+
             const del = document.createElement("button");
             del.type = "button";
             del.className = "mini-btn danger";
@@ -3957,18 +4202,26 @@
             del.style.marginTop = "4px";
             del.addEventListener("click", async function () {
               del.disabled = true;
+              delErrEl.classList.add("hidden");
+              delErrEl.textContent = "";
               const target = state.dbVideos[idx];
               try {
                 const delRes = await deleteVideoFromTelegram(target);
                 if (!delRes.ok) {
-                  alert(T("vidSaveFail") + (delRes.error ? "\n(" + delRes.error + ")" : ""));
+                  const errMsg = "⚠️ " + T("vidSaveFail") + (delRes.error ? "
+" + delRes.error : "");
+                  delErrEl.textContent = errMsg;
+                  delErrEl.classList.remove("hidden");
+                  showUsmiToast(errMsg, "error");
                   return;
                 }
                 state.dbVideos.splice(idx, 1);
                 if (state.playingVideoIndex === idx) state.playingVideoIndex = -1;
                 const dbRes = await saveVideosToDb();
                 if (!dbRes.ok) {
-                  alert(T("vidSaveFail") + (dbRes.error ? "\n(" + dbRes.error + ")" : ""));
+                  const dbErr = "⚠️ " + T("vidSaveFail") + (dbRes.error ? "
+" + dbRes.error : "");
+                  showUsmiToast(dbErr, "error");
                 }
                 renderVideos();
               } finally {
@@ -3976,6 +4229,7 @@
               }
             });
             cap.appendChild(del);
+            cap.appendChild(delErrEl);
           }
 
           card.appendChild(cap);
@@ -3995,6 +4249,25 @@
           titleIn.placeholder = T("vidTitlePh");
           titleIn.style.cssText = "width:100%;margin:10px 0 8px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px";
 
+          const statusEl = document.createElement("div");
+          statusEl.className = "video-upload-status" +
+            (adminBannerKind === "error" ? " is-error" : (adminBannerKind === "success" ? " is-success" : ""));
+          if (adminBannerMsg) {
+            statusEl.textContent = adminBannerMsg;
+          }
+
+          function setUploadStatus(msg, kind) {
+            statusEl.textContent = msg || "";
+            statusEl.className = "video-upload-status" +
+              (kind === "error" ? " is-error" : (kind === "success" ? " is-success" : ""));
+            if (kind === "error" && msg) {
+              console.error("[USMI Video Upload]", msg);
+              showUsmiToast(msg, "error");
+            } else if (kind === "success" && msg) {
+              showUsmiToast(msg, "success");
+            }
+          }
+
           const fileIn = document.createElement("input");
           fileIn.type = "file";
           fileIn.accept = "video/*";
@@ -4005,15 +4278,16 @@
             if (!f) return;
             const okMime = Boolean(f.type && /^video\//i.test(f.type));
             const okExt = Boolean(f.name && /\.(mp4|mov|webm|m4v|3gp|avi|mkv|ogg)$/i.test(f.name));
-            if (!okMime && !okExt) {
+            const isGenericPicker = (!f.type || f.type === "application/octet-stream") && !/\.[a-z0-9]{2,5}$/i.test(f.name || "");
+            if (!okMime && !okExt && !isGenericPicker) {
+              const badInfo = f.name + (f.type ? " (" + f.type + ")" : "");
               fileIn.value = "";
-              statusEl.textContent = "";
-              alert(T("vidNotVideo"));
+              setUploadStatus("⚠️ " + T("vidNotVideo") + "
+" + badInfo, "error");
+            } else {
+              setUploadStatus("🎬 " + (f.name || "video") + " (" + formatMb(f.size || 0) + ")", "");
             }
           });
-
-          const statusEl = document.createElement("div");
-          statusEl.className = "video-upload-status";
 
           const btn = document.createElement("button");
           btn.type = "button";
@@ -4022,7 +4296,7 @@
           btn.addEventListener("click", async function () {
             const file = fileIn.files && fileIn.files[0];
             if (!file) {
-              alert(T("vidAlert"));
+              setUploadStatus("⚠️ " + T("vidAlert"), "error");
               return;
             }
 
@@ -4031,14 +4305,14 @@
             titleIn.disabled = true;
             try {
               const prepared = await prepareUploadedVideo(file, function (msg) {
-                statusEl.textContent = msg;
+                setUploadStatus(msg, "");
               });
-              statusEl.textContent = T("vidSaving");
+              setUploadStatus(T("vidSaving") + (prepared.sizeNote ? " (" + prepared.sizeNote + ")" : ""), "");
               const cleanTitle = titleIn.value.trim() || T("vidReel");
               const upRes = await uploadVideoToTelegram(prepared, cleanTitle);
               if (!upRes.ok || !upRes.video) {
-                statusEl.textContent = "";
-                alert(T("vidSaveFail") + (upRes.error ? "\n(" + upRes.error + ")" : ""));
+                setUploadStatus("⚠️ " + T("vidSaveFail") + "
+" + (upRes.error || "Unknown upload error"), "error");
               } else {
                 if (state.dbVideos === null) {
                   await syncVideos();
@@ -4048,21 +4322,29 @@
                 const dbRes = await saveVideosToDb();
                 if (!dbRes.ok) {
                   state.dbVideos.pop();
-                  statusEl.textContent = "";
-                  alert(T("vidSaveFail") + (dbRes.error ? "\n(" + dbRes.error + ")" : ""));
+                  setUploadStatus(
+                    "⚠️ Telegram OK, but database save failed:
+" + (dbRes.error || "Firebase write error"),
+                    "error"
+                  );
                 } else {
-                  renderVideos();
+                  renderVideos(T("vidUploadOk"), "success");
+                  showUsmiToast(T("vidUploadOk"), "success");
                 }
               }
             } catch (err) {
-              statusEl.textContent = "";
-              if (err && err.message === "NOT_VIDEO") {
+              const rawMsg = err && err.message ? String(err.message) : String(err || "Unknown error");
+              if (rawMsg === "NOT_VIDEO") {
                 fileIn.value = "";
-                alert(T("vidNotVideo"));
-              } else if (err && err.message === "TOO_LARGE") {
-                alert(T("vidTooLarge"));
+                setUploadStatus("⚠️ " + T("vidNotVideo"), "error");
+              } else if (rawMsg === "EMPTY_FILE") {
+                setUploadStatus("⚠️ Selected video file is empty (0 bytes)", "error");
+              } else if (rawMsg.indexOf("TOO_LARGE") === 0) {
+                const sz = rawMsg.split(":")[1] || "";
+                setUploadStatus("⚠️ " + T("vidTooLarge") + (sz ? " (" + sz + ")" : ""), "error");
               } else {
-                alert(T("vidSaveFail"));
+                setUploadStatus("⚠️ " + T("vidSaveFail") + "
+" + rawMsg, "error");
               }
             } finally {
               btn.disabled = false;
