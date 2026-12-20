@@ -2,11 +2,12 @@
 // Secrets required in Cloudflare Worker Settings (NEVER put in index.html or repo):
 //   BOT_TOKEN -> Token from @BotFather for @Usmanbarberbot
 //   CHAT_ID   -> Usman's numeric Telegram chat ID
-// Optional Secret:
-//   ADMIN_PIN -> Override barber PIN (defaults to SHA-256 hash of 1995)
+//   ADMIN_PIN -> Required for barber login, uploads and deletes only.
 
 const ALLOWED_ORIGIN = "https://ishaqzeynu5-crypto.github.io";
-const DEFAULT_ADMIN_PIN_HASH = "e78f27ab3ef177a9926e6b90e572b9853ce6cf4d87512836e9ae85807ec9d7fe";
+const PIN_FAILURE_LIMIT = 5;
+const PIN_WINDOW_SEC = 600;
+const checkingIPs = new Set();
 const RATE_LIMIT_MAX = 3;          // Max 3 bookings per IP
 const RATE_LIMIT_WINDOW_SEC = 600; // Per 10 minutes
 const DEDUP_WINDOW_SEC = 600;      // Block duplicate submissions for 10 minutes
@@ -53,27 +54,49 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-async function sha256Hex(text) {
-  const data = new TextEncoder().encode(String(text));
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+async function sha256(text) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 }
 
-async function verifyAdminPin(pin, env) {
-  const candidate = String(pin || "").trim();
-  if (!candidate) return false;
-  const candidateHash = await sha256Hex(candidate);
-
-  if (env.ADMIN_PIN && String(env.ADMIN_PIN).trim() !== "") {
-    const configured = String(env.ADMIN_PIN).trim();
-    if (candidate === configured) return true;
-    if (candidateHash === configured.toLowerCase()) return true;
-    return false;
+// Use the same rolling failure window for login, uploads and both delete routes.
+async function checkBarberAccess(request, env, origin) {
+  if (!isAllowedOrigin(origin)) {
+    return json({ ok: false, error: "Forbidden origin." }, 403, origin, true);
+  }
+  if (typeof env.ADMIN_PIN !== "string" || !/^\d{4,8}$/.test(env.ADMIN_PIN)) {
+    return json({ ok: false, code: "pin_setup", error: "Set ADMIN_PIN in Cloudflare to enable barber access." }, 503, origin);
   }
 
-  return candidateHash === DEFAULT_ADMIN_PIN_HASH;
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const limited = () => json({ ok: false, error: "Too many PIN attempts. Try again later." }, 429, origin);
+  // Reject overlapping checks for this IP while this isolate updates the edge cache.
+  if (checkingIPs.has(ip)) return limited();
+  checkingIPs.add(ip);
+  try {
+    const key = new Request(`https://usmi-barber-limit.internal/barber/${encodeURIComponent(ip)}`);
+    const hit = await caches.default.match(key);
+    const now = Date.now();
+    const failures = hit ? (await hit.json()).filter(t => t > now - PIN_WINDOW_SEC * 1000) : [];
+    if (failures.length >= PIN_FAILURE_LIMIT) return limited();
+
+    const submitted = request.headers.get("X-Admin-Pin") || "";
+    if (/^\d{4,8}$/.test(submitted)) {
+      const [a, b] = await Promise.all([sha256(submitted), sha256(env.ADMIN_PIN)]);
+      let difference = 0;
+      for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+      if (difference === 0) return null;
+    }
+
+    failures.push(now);
+    await caches.default.put(key, new Response(JSON.stringify(failures), {
+      headers: { "Cache-Control": `public, max-age=${PIN_WINDOW_SEC}` }
+    }));
+    return json({ ok: false, error: "Incorrect PIN." }, 401, origin);
+  } catch {
+    return json({ ok: false, error: "Barber verification unavailable." }, 503, origin);
+  } finally {
+    checkingIPs.delete(ip);
+  }
 }
 
 function buildSafeStreamUrl(requestUrl, fileId) {
@@ -456,27 +479,30 @@ export default {
         });
       }
 
-      if (!env.BOT_TOKEN || !env.CHAT_ID) {
-        return json(
-          { ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing in Cloudflare Worker." },
-          500,
-          origin,
-          true
-        );
+      if (url.searchParams.get("action") === "verify_pin") {
+        if (request.method !== "POST") {
+          return json({ ok: false, error: "Method not allowed." }, 405, origin, true);
+        }
+        const denied = await checkBarberAccess(request, env, origin);
+        return denied || json({ ok: true }, 200, origin);
       }
+
+      const telegramError = (!env.BOT_TOKEN || !env.CHAT_ID) ? json(
+        { ok: false, error: "Server secrets (BOT_TOKEN / CHAT_ID) missing in Cloudflare Worker." },
+        500, origin, true
+      ) : null;
 
       // GET/HEAD /?action=stream&file_id=... — stream stored Telegram video with HTTP Range / 206 support
       if (isStreamReq) {
+        if (telegramError) return telegramError;
         return handleVideoStream(request, url, env, ctx, origin);
       }
 
       // DELETE /?action=delete_video — PIN-protected Telegram message cleanup when deleting a video
       if (request.method === "DELETE" && (url.searchParams.get("action") === "delete_video" || url.searchParams.get("action") === "delete_photo")) {
-        const providedPin = request.headers.get("X-Admin-Pin") || url.searchParams.get("pin") || "";
-        if (!(await verifyAdminPin(providedPin, env))) {
-          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
-        }
-
+        const denied = await checkBarberAccess(request, env, origin);
+        if (denied) return denied;
+        if (telegramError) return telegramError;
         const messageId = url.searchParams.get("message_id") || "";
         await deleteTelegramMessage(messageId, env);
         return json({ ok: true }, 200, origin, true);
@@ -490,6 +516,9 @@ export default {
 
       // POST multipart/form-data — PIN-protected upload of video file directly to Telegram via sendVideo
       if (contentType.includes("multipart/form-data")) {
+        const denied = await checkBarberAccess(request, env, origin);
+        if (denied) return denied;
+        if (telegramError) return telegramError;
         let formData;
         try {
           formData = await request.formData();
@@ -500,15 +529,6 @@ export default {
             origin,
             true
           );
-        }
-
-        const providedPin =
-          request.headers.get("X-Admin-Pin") ||
-          url.searchParams.get("pin") ||
-          formData.get("pin") ||
-          "";
-        if (!(await verifyAdminPin(providedPin, env))) {
-          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
         }
 
         const photoFile = formData.get("photo");
@@ -678,18 +698,14 @@ export default {
 
       // JSON-based PIN-protected delete (supports both action=delete_video and ?action=delete_video)
       if ((payload && (payload.action === "delete_video" || payload.action === "delete_photo")) || url.searchParams.get("action") === "delete_video" || url.searchParams.get("action") === "delete_photo") {
-        const providedPin =
-          request.headers.get("X-Admin-Pin") ||
-          url.searchParams.get("pin") ||
-          (payload && payload.pin) ||
-          "";
-        if (!(await verifyAdminPin(providedPin, env))) {
-          return json({ ok: false, error: "Unauthorized PIN." }, 401, origin, true);
-        }
+        const denied = await checkBarberAccess(request, env, origin);
+        if (denied) return denied;
+        if (telegramError) return telegramError;
         await deleteTelegramMessage((payload && payload.message_id) || url.searchParams.get("message_id") || "", env);
         return json({ ok: true }, 200, origin, true);
       }
 
+      if (telegramError) return telegramError;
       // Strict origin check for public booking alerts (reflect origin on 403 so client sees real error)
       if (!isAllowedOrigin(origin)) {
         return json({ ok: false, error: `Forbidden origin: ${origin || "none"}` }, 403, origin, true);
